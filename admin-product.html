@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOOSE Product Manager</title>
+<style>
+  :root{
+    --cream:#f7f3ec; --paper:#fffdf9; --ink:#2b2620; --muted:#8a7f70;
+    --line:#e9e1d4; --btn:#2b2620; --accent:#a8543f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Times New Roman',Georgia,serif}
+  body{background:var(--cream);color:var(--ink);padding:32px 24px;max-width:1200px;margin:0 auto}
+  h1{font-size:30px;font-weight:700;margin-bottom:24px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:22px}
+  .card h2{font-size:20px;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input,select,textarea{
+    width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;
+    background:#fff;font-size:15px;font-family:inherit;
+  }
+  textarea{min-height:90px;resize:vertical}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  button{
+    padding:10px 20px;border:none;border-radius:999px;background:var(--btn);
+    color:var(--cream);cursor:pointer;font-size:14px;font-family:inherit;
+  }
+  button:hover{opacity:.85}
+  button.ghost{background:var(--cream);color:var(--ink);border:1px solid var(--line)}
+  button.danger{background:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  .thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#ece5d8}
+  .thumb.empty{display:grid;place-items:center;color:var(--muted);font-size:11px}
+  .check{display:flex;align-items:center;gap:8px}
+  .check input{width:auto}
+  .hint{font-size:13px;color:var(--muted);line-height:1.6;margin-top:6px}
+  .progress{font-size:13px;color:var(--muted);margin-top:8px}
+  .tag-chip{display:inline-block;background:var(--cream);border-radius:999px;padding:3px 10px;font-size:12px}
+</style>
+</head>
+<body>
+
+<h1>MOOSE Product Manager</h1>
+
+<!-- 批量图片上传 -->
+<div class="card">
+  <h2>1 · Bulk Image Upload</h2>
+  <p class="hint">Select one or more product photos. Each image is uploaded to R2 and a product card is created automatically; fill in price / name later by editing.</p>
+  <div class="row">
+    <input type="file" id="bulkFiles" accept="image/*" multiple>
+    <button onclick="uploadBulk()">Upload Images</button>
+  </div>
+  <div class="progress" id="bulkProgress"></div>
+</div>
+
+<!-- CSV 批量导入 -->
+<div class="card">
+  <h2>2 · Bulk Import from CSV</h2>
+  <p class="hint">Paste rows, one product per line. Columns: <b>nameEn, nameAr, cat, price, tag</b> (cat: boys / girls / baby / special).</p>
+  <textarea id="csvText" placeholder="Moose Hoodie,هودي موس,boys,12.50,Winter 2026&#10;Girls Dress,فستان بنات,girls,15.00,Winter 2026"></textarea>
+  <div class="row">
+    <button onclick="importCSV()">Import CSV</button>
+    <button class="ghost" onclick="loadList()">Refresh List</button>
+  </div>
+  <div class="progress" id="csvProgress"></div>
+</div>
+
+<!-- 单条编辑表单 -->
+<div class="card">
+  <h2>3 · Product Form</h2>
+  <input type="hidden" id="editId">
+  <div class="grid">
+    <div>
+      <label>Name (English)</label>
+      <input id="nameEn" placeholder="e.g. Moose Hoodie">
+    </div>
+    <div>
+      <label>Name (Arabic)</label>
+      <input id="nameAr" placeholder="e.g. هودي موس">
+    </div>
+    <div>
+      <label>Category</label>
+      <select id="cat">
+        <option value="boys">Boys</option>
+        <option value="girls">Girls</option>
+        <option value="baby">Baby</option>
+      </select>
+    </div>
+    <div>
+      <label>Price (USD)</label>
+      <input id="price" type="number" step="0.01" min="0">
+    </div>
+    <div>
+      <label>Tag / Season</label>
+      <input id="tag" placeholder="e.g. Winter 2026">
+    </div>
+    <div style="grid-column:1/-1">
+      <label>Product Images (one URL per line, multi-image supported)</label>
+      <textarea id="imgsText" placeholder="/images/pics/1.jpg&#10;/images/pics/2.jpg&#10;/images/pics/3.jpg"></textarea>
+    </div>
+  </div>
+  <div class="row">
+    <label class="check"><input type="checkbox" id="special"> Special Offer</label>
+  </div>
+  <div class="row">
+    <button onclick="saveProduct()">Save Product</button>
+    <button class="ghost" onclick="clearForm()">Clear Form</button>
+  </div>
+</div>
+
+<!-- 商品列表 -->
+<div class="card">
+  <h2>Product List</h2>
+  <table>
+    <thead>
+      <tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Tag</th><th>Special</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="listWrap"></tbody>
+  </table>
+</div>
+
+<script>
+let productList = [];
+
+async function loadList(){
+  const res = await fetch('/api/products');
+  productList = await res.json();
+  renderList();
+}
+
+function firstImg(p){
+  if(Array.isArray(p.imgs) && p.imgs.length) return p.imgs[0];
+  return p.img || '';
+}
+
+function renderList(){
+  const wrap = document.getElementById('listWrap');
+  if(!productList.length){
+    wrap.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">No products yet.</td></tr>';
+    return;
+  }
+  wrap.innerHTML = productList.map(p => {
+    const thumb = firstImg(p);
+    const multi = (Array.isArray(p.imgs) ? p.imgs.length : (p.img ? 1 : 0));
+    return `
+    <tr>
+      <td>${thumb ? `<img class="thumb" src="${thumb}" alt="">` : '<div class="thumb empty">No img</div>'}${multi > 1 ? `<div style="font-size:11px;color:var(--muted);margin-top:4px">${multi} imgs</div>` : ''}</td>
+      <td><div><b>${escapeHtml(p.nameEn)}</b></div><div style="color:var(--muted)">${escapeHtml(p.nameAr)}</div></td>
+      <td>${escapeHtml(p.cat)}</td>
+      <td>$${Number(p.price).toFixed(2)}</td>
+      <td>${p.tag ? `<span class="tag-chip">${escapeHtml(p.tag)}</span>` : '-'}</td>
+      <td>${p.special ? '★' : '-'}</td>
+      <td>
+        <button class="ghost" onclick="editItem(${p.id})">Edit</button>
+        <button class="danger" onclick="delItem(${p.id})">Delete</button>
+      </td>
+    </tr>
+  `;
+  });
+}
+
+function escapeHtml(s){
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function fillForm(p){
+  document.getElementById('editId').value = p.id || '';
+  document.getElementById('nameEn').value = p.nameEn || '';
+  document.getElementById('nameAr').value = p.nameAr || '';
+  document.getElementById('cat').value = p.cat || 'boys';
+  document.getElementById('price').value = p.price ?? '';
+  document.getElementById('tag').value = p.tag || '';
+  const imgs = Array.isArray(p.imgs) && p.imgs.length ? p.imgs : (p.img ? [p.img] : []);
+  document.getElementById('imgsText').value = imgs.join('\n');
+  document.getElementById('special').checked = !!p.special;
+}
+
+function clearForm(){
+  fillForm({});
+}
+
+function editItem(id){
+  const p = productList.find(x => Number(x.id) === Number(id));
+  if(p) fillForm(p);
+}
+
+async function saveProduct(){
+  const id = document.getElementById('editId').value;
+  const imgs = document.getElementById('imgsText').value
+    .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const payload = {
+    nameEn: document.getElementById('nameEn').value.trim(),
+    nameAr: document.getElementById('nameAr').value.trim(),
+    cat: document.getElementById('cat').value,
+    price: Number(document.getElementById('price').value) || 0,
+    tag: document.getElementById('tag').value.trim(),
+    imgs: imgs,
+    img: imgs[0] || '',
+    special: document.getElementById('special').checked
+  };
+  if(!payload.nameEn && !payload.nameAr){ alert('Enter a name'); return; }
+
+  let res;
+  if(id){
+    payload.id = Number(id);
+    res = await fetch('/api/products', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  }else{
+    res = await fetch('/api/products', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  }
+  const ret = await res.json();
+  if(ret.success){ alert('Saved!'); clearForm(); loadList(); }
+  else alert('Save failed: ' + ret.msg);
+}
+
+async function delItem(id){
+  if(!confirm('Delete this product?')) return;
+  await fetch('/api/products', { method:'DELETE', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) });
+  loadList();
+}
+
+/* 批量图片上传 */
+async function uploadBulk(){
+  const files = Array.from(document.getElementById('bulkFiles').files);
+  if(!files.length){ alert('Select images first'); return; }
+  const prog = document.getElementById('bulkProgress');
+  let ok = 0, fail = 0;
+
+  for(const file of files){
+    prog.textContent = `Uploading ${ok + fail + 1}/${files.length} …`;
+    try{
+      const fd = new FormData();
+      fd.append('file', file);
+      const up = await fetch('/api/upload', { method:'POST', body:fd });
+      const upRet = await up.json();
+      if(!upRet.success) throw new Error(upRet.msg);
+
+      const base = file.name.replace(/\.[^.]+$/, '');
+      await fetch('/api/products', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ nameEn:base, nameAr:'', cat:'boys', price:0, tag:'', img:upRet.url, imgs:[upRet.url], special:false })
+      });
+      ok++;
+    }catch(e){ fail++; }
+  }
+  prog.textContent = `Done — ${ok} uploaded${fail ? `, ${fail} failed` : ''}.`;
+  loadList();
+}
+
+/* CSV 批量导入 */
+function parseLine(line){
+  const out = []; let cur = ''; let q = false;
+  for(let i=0;i<line.length;i++){
+    const ch = line[i];
+    if(q){
+      if(ch === '"'){ if(line[i+1] === '"'){ cur += '"'; i++; } else q = false; }
+      else cur += ch;
+    }else{
+      if(ch === '"') q = true;
+      else if(ch === ','){ out.push(cur.trim()); cur=''; }
+      else cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+async function importCSV(){
+  const text = document.getElementById('csvText').value.trim();
+  if(!text){ alert('Paste CSV rows first'); return; }
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  const prog = document.getElementById('csvProgress');
+  let ok = 0;
+
+  for(let i=0;i<lines.length;i++){
+    const cols = parseLine(lines[i]);
+    // 跳过表头
+    if(/nameen/i.test(cols[0] || '')) continue;
+    const [nameEn, nameAr, cat, price, tag] = cols;
+    if(!nameEn) continue;
+    await fetch('/api/products', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ nameEn, nameAr:nameAr||'', cat:cat||'boys', price:Number(price)||0, tag:tag||'', img:'', imgs:[], special:false })
+    });
+    ok++;
+  }
+  prog.textContent = `Imported ${ok} products.`;
+  loadList();
+}
+
+loadList();
+</script>
+</body>
+</html>

@@ -44,6 +44,14 @@
     display:grid;place-items:center;
     font-size:12px;font-weight:700;line-height:1;
   }
+  .member-btn{
+    border:1px solid var(--line);background:var(--paper);color:var(--ink);
+    padding:8px 16px;border-radius:999px;cursor:pointer;font-size:14px;transition:.2s;
+  }
+  .member-btn:hover{background:var(--cream)}
+  .member-btn.logged{background:var(--btn);color:var(--cream);border-color:var(--btn)}
+  .price-locked{font-size:14px;color:var(--muted);font-style:italic;min-height:24px}
+  .card .locked-tip{font-size:12px;color:var(--muted);margin:2px 0 12px}
   .lang-switch{
     border:1px solid var(--line);background:var(--paper);color:var(--ink);
     padding:8px 14px;border-radius:999px;cursor:pointer;font-size:14px;
@@ -88,6 +96,17 @@
     .hero-title{font-size:30px}
   }
 
+  /* ===== Contact 联系我们 ===== */
+  .contact{
+    max-width:680px;margin:40px auto 0;text-align:center;
+    background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:32px 24px;
+  }
+  .contact h2{font-size:22px;font-weight:700;margin-bottom:16px}
+  .contact-row{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;font-size:16px}
+  .contact-row a{color:var(--ink);text-decoration:none}
+  .contact-row a:hover{color:#a8543f}
+  .contact-label{color:var(--muted);font-size:13px;display:block;margin-bottom:4px}
+
   /* ===== Cart Modal ===== */
   #cartModal{
     display:none;position:fixed;inset:0;background:rgba(43,38,32,.45);z-index:999;
@@ -126,6 +145,50 @@
   #checkoutBtn:hover{opacity:.85}
   .cart-empty{text-align:center;color:var(--muted);padding:30px 0}
 
+  /* ===== Detail 详情弹窗（多图画廊） ===== */
+  #detailModal{
+    display:none;position:fixed;inset:0;background:rgba(43,38,32,.55);z-index:1000;
+    align-items:center;justify-content:center;padding:16px;
+  }
+  .detail-box{
+    width:100%;max-width:560px;background:var(--paper);border-radius:22px;
+    max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(43,38,32,.3);
+  }
+  .detail-img-wrap{
+    position:relative;width:100%;aspect-ratio:1/1;background:#ece5d8;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .detail-img-wrap img{width:100%;height:100%;object-fit:cover}
+  .detail-nav{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;
+    background:rgba(255,253,249,.9);color:var(--ink);font-size:18px;line-height:1;
+    display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15);
+  }
+  .detail-nav.prev{left:14px}
+  .detail-nav.next{right:14px}
+  .detail-count{
+    position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+    background:rgba(43,38,32,.7);color:#fff;font-size:13px;
+    padding:4px 12px;border-radius:999px;
+  }
+  .detail-thumbs{display:flex;gap:8px;padding:14px 20px 0;flex-wrap:wrap}
+  .detail-thumbs img{
+    width:52px;height:52px;object-fit:cover;border-radius:10px;cursor:pointer;
+    border:2px solid transparent;
+  }
+  .detail-thumbs img.active{border-color:var(--btn)}
+  .detail-body{padding:18px 24px 24px}
+  .detail-cat{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .detail-name{font-size:20px;font-weight:700;margin:6px 0}
+  .detail-price{font-size:18px;font-weight:700;margin:8px 0 14px}
+  .detail-foot{display:flex;gap:10px;align-items:center}
+  .detail-close{
+    position:absolute;top:14px;right:14px;z-index:2;
+    width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;
+    background:rgba(255,253,249,.9);color:var(--ink);font-size:20px;line-height:1;
+  }
+
   @media(max-width:600px){
     .header-top{flex-direction:column;align-items:flex-start}
     .product-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
@@ -147,6 +210,7 @@
         <span id="cartLabel"></span>
         <span class="cart-badge" id="cartCount">0</span>
       </button>
+      <button class="member-btn" id="memberBtn" onclick="toggleMember()"></button>
       <button class="lang-switch" id="langSwitch" onclick="toggleLang()"></button>
     </div>
   </div>
@@ -162,6 +226,20 @@
     <p class="hero-desc" data-i18n="heroDesc"></p>
   </section>
   <div class="product-grid" id="productGrid"></div>
+
+  <section class="contact">
+    <h2 data-i18n="contactTitle"></h2>
+    <div class="contact-row">
+      <div>
+        <span class="contact-label" data-i18n="contactPhoneLabel"></span>
+        <a href="tel:13326465000">13326465000</a>
+      </div>
+      <div>
+        <span class="contact-label" data-i18n="contactWechatLabel"></span>
+        <span>13326465000</span>
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- 购物车弹窗 -->
@@ -178,6 +256,28 @@
     </div>
     <div class="cart-foot">
       <button id="checkoutBtn" data-i18n="submit"></button>
+    </div>
+  </div>
+</div>
+
+<!-- 商品详情弹窗（多图画廊） -->
+<div id="detailModal">
+  <div class="detail-box">
+    <div class="detail-img-wrap">
+      <button class="detail-close" id="closeDetail">&times;</button>
+      <button class="detail-nav prev" id="detailPrev">&#10094;</button>
+      <img id="detailImg" src="" alt="">
+      <button class="detail-nav next" id="detailNext">&#10095;</button>
+      <div class="detail-count" id="detailCount"></div>
+    </div>
+    <div class="detail-thumbs" id="detailThumbs"></div>
+    <div class="detail-body">
+      <div class="detail-cat" id="detailCat"></div>
+      <div class="detail-name" id="detailName"></div>
+      <div class="detail-price" id="detailPrice"></div>
+      <div class="detail-foot">
+        <button class="add-btn" id="detailAddBtn" style="flex:1"></button>
+      </div>
     </div>
   </div>
 </div>
@@ -202,7 +302,15 @@ const I18N = {
     orderPlaced: "Order placed! Order ID: ",
     submitFailed: "Submit failed: ",
     nameRequired: "Name is required",
-    phoneRequired: "Phone is required"
+    phoneRequired: "Phone is required",
+    memberLogin: "Member Login",
+    memberLogout: "Member ✓",
+    lockedTip: "Price for members only",
+    loginRequired: "Please log in as a member to view the price",
+    memberBad: "Incorrect member passcode",
+    contactTitle: "Contact Us",
+    contactPhoneLabel: "Phone",
+    contactWechatLabel: "WeChat"
   },
   ar: {
     logo: "MOOSE أطفال",
@@ -221,24 +329,27 @@ const I18N = {
     orderPlaced: "تم تقديم الطلب! رقم الطلب: ",
     submitFailed: "فشل الإرسال: ",
     nameRequired: "الاسم مطلوب",
-    phoneRequired: "الهاتف مطلوب"
+    phoneRequired: "الهاتف مطلوب",
+    memberLogin: "دخول الأعضاء",
+    memberLogout: "عضوي ✓",
+    lockedTip: "السعر للأعضاء فقط",
+    loginRequired: "يرجى تسجيل الدخول كعضو لعرض السعر",
+    memberBad: "رمز العضوية غير صحيح",
+    contactTitle: "اتصل بنا",
+    contactPhoneLabel: "الهاتف",
+    contactWechatLabel: "ويشات"
   }
 };
 
-/* ====================== 商品数据（双语名称） ====================== */
-const products = [
-  { id:1,  nameEn:"Moose Hoodie",  nameAr:"هودي موس",     cat:"boys",    price:12.50, img:"" },
-  { id:2,  nameEn:"Baby Romper",   nameAr:"بدلة رضيع",    cat:"baby",    price:8.90,  img:"" },
-  { id:3,  nameEn:"Girls Dress",   nameAr:"فستان بنات",  cat:"girls",   price:15.00, img:"" },
-  { id:4,  nameEn:"Winter Jacket",  nameAr:"جاكيت شتوي",   cat:"special", price:18.00, img:"" },
-  { id:5,  nameEn:"Boys T-Shirt",  nameAr:"تيشيرت أولاد", cat:"boys",    price:6.50,  img:"" },
-  { id:6,  nameEn:"Baby Pants",    nameAr:"بنطلون رضيع",  cat:"baby",    price:7.20,  img:"" },
-  { id:7,  nameEn:"Girls Sweater", nameAr:"سويتر بنات",   cat:"girls",   price:13.40, img:"" },
-  { id:8,  nameEn:"Special Coat",  nameAr:"معطف خاص",     cat:"special", price:22.00, img:"" }
-];
+/* ====================== 商品数据（从后台 /api/products 加载） ====================== */
+let products = [];
 
 let currentLang = localStorage.getItem('lang') || 'en';
 let currentCat = 'all';
+
+/* 会员口令（演示级，可自行修改；源码可见，正式防绕过需后端校验） */
+const MEMBER_PASS = "MOOSE2026";
+let isMember = localStorage.getItem('member') === '1';
 
 const t = (key) => I18N[currentLang][key];
 
@@ -265,11 +376,53 @@ function applyLang(){
   renderProducts();
   renderCart();
   updateBadge();
+  refreshMemberBtn();
+}
+
+/* ====================== 会员登录/退出 ====================== */
+function refreshMemberBtn(){
+  const btn = document.getElementById('memberBtn');
+  if(isMember){
+    btn.textContent = t('memberLogout');
+    btn.classList.add('logged');
+  }else{
+    btn.textContent = t('memberLogin');
+    btn.classList.remove('logged');
+  }
+}
+
+function toggleMember(){
+  if(isMember){
+    if(confirm(t('memberLogout') + ' ?')){
+      isMember = false;
+      localStorage.removeItem('member');
+      refreshMemberBtn();
+      renderProducts();
+    }
+    return;
+  }
+  const pass = prompt(t('memberLogin') + ':');
+  if(pass === null) return;
+  if(pass === MEMBER_PASS){
+    isMember = true;
+    localStorage.setItem('member', '1');
+    refreshMemberBtn();
+    renderProducts();
+  }else{
+    alert(t('memberBad'));
+  }
 }
 
 /* ====================== 渲染商品 ====================== */
 function productName(p){
   return currentLang === 'ar' ? p.nameAr : p.nameEn;
+}
+
+/* 取商品图片数组（兼容旧版单张 img 字段） */
+function getImgs(p){
+  if(Array.isArray(p.imgs) && p.imgs.length) return p.imgs.filter(Boolean);
+  if(p.img) return [p.img];
+  return [];
 }
 
 function renderProducts(){
@@ -281,17 +434,21 @@ function renderProducts(){
     return;
   }
 
-  grid.innerHTML = list.map(p => `
-    <div class="card">
-      <div class="card-img">${p.img ? `<img src="${p.img}" alt="${productName(p)}">` : 'Photo'}</div>
+  grid.innerHTML = list.map(p => {
+    const imgs = getImgs(p);
+    const first = imgs[0] || '';
+    return `
+    <div class="card" style="cursor:pointer" onclick="openDetail(${p.id})">
+      <div class="card-img">${first ? `<img src="${first}" alt="${productName(p)}">` : 'Photo'}</div>
       <div class="card-body">
         <div class="card-cat">${t('cat_' + p.cat)}</div>
         <div class="card-name">${productName(p)}</div>
-        <div class="card-price">$${p.price.toFixed(2)}</div>
-        <button class="add-btn" onclick="addToCart(${p.id})">${t('addToCart')}</button>
+        <div class="card-price">${isMember ? '$' + Number(p.price).toFixed(2) : `<span class="price-locked">${t('lockedTip')}</span>`}</div>
+        <button class="add-btn" onclick="event.stopPropagation();onAddToCart(${p.id})">${t('addToCart')}</button>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 /* ====================== 分类筛选 ====================== */
@@ -322,6 +479,14 @@ function cartTotalCount(){
 function updateBadge(){
   const badge = document.getElementById('cartCount');
   if(badge) badge.innerText = cartTotalCount();
+}
+
+function onAddToCart(id){
+  if(!isMember){
+    alert(t('loginRequired'));
+    return;
+  }
+  addToCart(id);
 }
 
 function addToCart(id){
@@ -388,6 +553,69 @@ function removeItem(index){
   updateBadge();
 }
 
+/* ====================== 商品详情 · 多图画廊 ====================== */
+let detailId = null, detailIdx = 0;
+
+function currentDetail(){
+  return products.find(x => Number(x.id) === Number(detailId));
+}
+
+function openDetail(id){
+  if(!products.find(x => Number(x.id) === Number(id))) return;
+  detailId = id;
+  detailIdx = 0;
+  renderDetail();
+  document.getElementById('detailModal').style.display = 'flex';
+}
+
+function closeDetail(){
+  document.getElementById('detailModal').style.display = 'none';
+}
+
+function renderDetail(){
+  const p = currentDetail();
+  if(!p) return;
+  const imgs = getImgs(p);
+  if(detailIdx >= imgs.length) detailIdx = 0;
+
+  const imgEl = document.getElementById('detailImg');
+  if(imgs.length){
+    imgEl.src = imgs[detailIdx];
+    document.getElementById('detailCount').textContent = imgs.length > 1 ? (detailIdx + 1) + ' / ' + imgs.length : '';
+  }else{
+    imgEl.removeAttribute('src');
+    document.getElementById('detailCount').textContent = '';
+  }
+
+  document.getElementById('detailCat').textContent = t('cat_' + p.cat);
+  document.getElementById('detailName').textContent = productName(p);
+  document.getElementById('detailPrice').innerHTML = isMember
+    ? '$' + Number(p.price).toFixed(2)
+    : '<span class="price-locked">' + t('lockedTip') + '</span>';
+  document.getElementById('detailAddBtn').textContent = t('addToCart');
+
+  document.getElementById('detailThumbs').innerHTML = imgs.map((src, i) =>
+    `<img src="${src}" class="${i === detailIdx ? 'active' : ''}" onclick="jumpDetail(${i})" alt="">`
+  ).join('');
+}
+
+function prevDetail(){
+  const n = getImgs(currentDetail()).length;
+  if(!n) return;
+  detailIdx = (detailIdx - 1 + n) % n;
+  renderDetail();
+}
+function nextDetail(){
+  const n = getImgs(currentDetail()).length;
+  if(!n) return;
+  detailIdx = (detailIdx + 1) % n;
+  renderDetail();
+}
+function jumpDetail(i){
+  detailIdx = i;
+  renderDetail();
+}
+
 /* ====================== 提交订单（POST /api/order） ====================== */
 async function submitOrder(cartData, customerInfo){
   const payload = {
@@ -419,9 +647,24 @@ document.getElementById('cartModal').addEventListener('click', function(e){
   if(e.target === this) closeCart();
 });
 
+/* 详情画廊事件 */
+document.getElementById('closeDetail').onclick = closeDetail;
+document.getElementById('detailPrev').onclick = prevDetail;
+document.getElementById('detailNext').onclick = nextDetail;
+document.getElementById('detailModal').addEventListener('click', function(e){
+  if(e.target === this) closeDetail();
+});
+document.getElementById('detailAddBtn').onclick = function(){
+  onAddToCart(detailId);
+};
+
 const checkoutBtn = document.getElementById('checkoutBtn');
 if(checkoutBtn){
   checkoutBtn.onclick = function(){
+    if(!isMember){
+      alert(t('loginRequired'));
+      return;
+    }
     const cart = getCart();
     if(cart.length === 0){
       alert(t('cartEmptyAlert'));
@@ -437,8 +680,24 @@ if(checkoutBtn){
   };
 }
 
+/* ====================== 从后台加载商品 ====================== */
+async function loadProducts(){
+  try{
+    const res = await fetch('/api/products');
+    products = await res.json();
+    if(!Array.isArray(products)) products = [];
+  }catch(e){
+    products = [];
+  }
+  renderProducts();
+  renderCart();
+  updateBadge();
+  refreshMemberBtn();
+}
+
 /* ====================== 初始化 ====================== */
 applyLang();
+loadProducts();
 </script>
 </body>
 </html>
