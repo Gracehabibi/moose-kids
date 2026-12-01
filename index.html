@@ -5,96 +5,127 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MOOSE Kids</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
-  body{background:#f7f7f7;color:#222}
+  :root{
+    --cream:#f7f3ec;
+    --paper:#fffdf9;
+    --ink:#2b2620;
+    --muted:#8a7f70;
+    --line:#e9e1d4;
+    --btn:#2b2620;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Times New Roman',Georgia,serif}
+  body{background:var(--cream);color:var(--ink)}
+  body[dir="rtl"]{font-family:'Times New Roman',Georgia,serif}
 
   /* ===== Header ===== */
   header{
-    background:#fff;
-    padding:18px 24px;
-    box-shadow:0 1px 4px rgba(0,0,0,.08);
+    background:var(--paper);
+    padding:20px 24px;
+    border-bottom:1px solid var(--line);
     position:sticky;top:0;z-index:100;
   }
   .header-top{
     display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
     max-width:1200px;margin:0 auto;
   }
-  .logo{font-size:22px;font-weight:900;letter-spacing:2px}
+  .logo{font-size:24px;font-weight:700;letter-spacing:2px}
   .nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .nav button{
-    border:1px solid #ddd;background:#fff;padding:8px 14px;border-radius:20px;
-    cursor:pointer;font-size:14px;transition:.2s;
+    border:1px solid var(--line);background:var(--paper);color:var(--ink);
+    padding:8px 16px;border-radius:999px;cursor:pointer;font-size:14px;transition:.2s;
   }
-  .nav button.active,.nav button:hover{background:#222;color:#fff;border-color:#222}
-  #cartBtn{background:#222;color:#fff;border-color:#222}
+  .nav button.active,.nav button:hover{background:var(--btn);color:var(--cream);border-color:var(--btn)}
+  #cartBtn{background:var(--btn);color:var(--cream);border-color:var(--btn);position:relative}
   #cartBtn:hover{opacity:.85}
+  .cart-badge{
+    position:absolute;top:-7px;right:-7px;
+    min-width:20px;height:20px;padding:0 5px;
+    background:#a8543f;color:#fff;border-radius:999px;
+    display:grid;place-items:center;
+    font-size:12px;font-weight:700;line-height:1;
+  }
+  .lang-switch{
+    border:1px solid var(--line);background:var(--paper);color:var(--ink);
+    padding:8px 14px;border-radius:999px;cursor:pointer;font-size:14px;
+  }
+  .lang-switch:hover{background:var(--cream)}
 
   /* ===== Product Grid ===== */
-  .container{max-width:1200px;margin:0 auto;padding:24px}
+  .container{max-width:1200px;margin:0 auto;padding:28px 24px}
   .product-grid{
     display:grid;
     grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
-    gap:20px;
+    gap:22px;
   }
   .card{
-    background:#fff;border-radius:12px;overflow:hidden;
-    box-shadow:0 1px 6px rgba(0,0,0,.08);transition:.2s;
+    background:var(--paper);border-radius:16px;overflow:hidden;
+    box-shadow:0 2px 12px rgba(80,60,30,.06);transition:.2s;
   }
-  .card:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+  .card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(80,60,30,.12)}
   .card-img{
-    width:100%;aspect-ratio:3/4;background:#eee;
-    display:flex;align-items:center;justify-content:center;color:#999;font-size:14px;
+    width:100%;aspect-ratio:3/4;background:#ece5d8;
+    display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;
     overflow:hidden;
   }
   .card-img img{width:100%;height:100%;object-fit:cover}
-  .card-body{padding:14px}
-  .card-cat{font-size:12px;color:#888;text-transform:uppercase;letter-spacing:1px}
-  .card-name{font-size:15px;font-weight:600;margin:6px 0}
-  .card-price{font-size:16px;color:#222;font-weight:700;margin:6px 0 12px}
+  .card-body{padding:16px}
+  .card-cat{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .card-name{font-size:16px;font-weight:600;margin:6px 0}
+  .card-price{font-size:17px;color:var(--ink);font-weight:700;margin:6px 0 12px}
   .add-btn{
-    width:100%;padding:10px;background:#222;color:#fff;border:none;border-radius:8px;
-    cursor:pointer;font-size:14px;
+    width:100%;padding:11px;background:var(--btn);color:var(--cream);border:none;border-radius:999px;
+    cursor:pointer;font-size:14px;letter-spacing:.5px;
   }
   .add-btn:hover{opacity:.85}
-  .empty{grid-column:1/-1;text-align:center;color:#999;padding:60px 0}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 0}
+
+  /* ===== Hero 标题区 ===== */
+  .hero{text-align:center;padding:56px 20px 40px}
+  .hero-top{font-size:15px;letter-spacing:3px;color:var(--muted);margin-bottom:16px;text-transform:uppercase}
+  .hero-title{font-size:44px;line-height:1.15;font-weight:normal;margin-bottom:18px}
+  .hero-desc{font-size:17px;max-width:680px;margin:0 auto;color:var(--muted);line-height:1.7}
+  @media(max-width:600px){
+    .hero-title{font-size:30px}
+  }
 
   /* ===== Cart Modal ===== */
   #cartModal{
-    display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;
+    display:none;position:fixed;inset:0;background:rgba(43,38,32,.45);z-index:999;
     align-items:center;justify-content:center;padding:16px;
   }
   .cart-box{
-    width:100%;max-width:500px;background:#fff;border-radius:14px;
-    max-height:85vh;overflow:auto;
+    width:100%;max-width:500px;background:var(--paper);border-radius:20px;
+    max-height:85vh;overflow:auto;box-shadow:0 20px 50px rgba(43,38,32,.25);
   }
   .cart-head{
     display:flex;justify-content:space-between;align-items:center;
-    padding:18px 20px;border-bottom:1px solid #eee;
+    padding:20px 24px;border-bottom:1px solid var(--line);
   }
-  .cart-head h3{font-size:18px}
-  #closeCart{border:none;background:none;font-size:24px;cursor:pointer;line-height:1}
-  .cart-body{padding:16px 20px}
+  .cart-head h3{font-size:20px;font-weight:700;letter-spacing:1px}
+  #closeCart{border:none;background:none;font-size:26px;cursor:pointer;line-height:1;color:var(--muted)}
+  #closeCart:hover{color:var(--ink)}
+  .cart-body{padding:18px 24px}
   .cart-item{
     display:flex;justify-content:space-between;align-items:center;gap:10px;
-    padding:12px 0;border-bottom:1px solid #eee;
+    padding:13px 0;border-bottom:1px solid var(--line);
   }
   .cart-item .info{flex:1}
   .cart-item .name{font-size:15px;font-weight:600}
-  .cart-item .price{font-size:14px;color:#555;margin-top:4px}
-  .cart-item .del{border:none;background:#f3f3f3;padding:6px 10px;border-radius:6px;cursor:pointer;color:#c0392b}
+  .cart-item .price{font-size:14px;color:var(--muted);margin-top:4px}
+  .cart-item .del{border:none;background:var(--cream);padding:7px 12px;border-radius:999px;cursor:pointer;color:#a8543f;font-size:13px}
+  .cart-item .del:hover{background:#f0e6d6}
   .cart-total{
-    display:flex;justify-content:space-between;padding:16px 20px 0;
-    font-size:17px;font-weight:700;
+    display:flex;justify-content:space-between;padding:18px 24px 0;
+    font-size:18px;font-weight:700;
   }
-  .cart-foot{padding:16px 20px 20px}
+  .cart-foot{padding:18px 24px 24px}
   #checkoutBtn{
-    width:100%;padding:13px;background:#222;color:#fff;border:none;border-radius:10px;
-    font-size:15px;cursor:pointer;
+    width:100%;padding:14px;background:var(--btn);color:var(--cream);border:none;border-radius:999px;
+    font-size:15px;letter-spacing:1px;cursor:pointer;
   }
   #checkoutBtn:hover{opacity:.85}
-  .cart-empty{text-align:center;color:#999;padding:30px 0}
+  .cart-empty{text-align:center;color:var(--muted);padding:30px 0}
 
-  /* ===== Responsive ===== */
   @media(max-width:600px){
     .header-top{flex-direction:column;align-items:flex-start}
     .product-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
@@ -107,17 +138,29 @@
   <div class="header-top">
     <div class="logo">MOOSE Kids</div>
     <div class="nav">
-      <button class="active" onclick="filterCat('all',this)">All</button>
-      <button onclick="filterCat('boys',this)">Boys</button>
-      <button onclick="filterCat('girls',this)">Girls</button>
-      <button onclick="filterCat('baby',this)">Baby</button>
-      <button onclick="filterCat('special',this)">Special Offer</button>
-      <button id="cartBtn" onclick="openCart()">Cart</button>
+      <button class="active" data-cat="all"    data-i18n="cat_all"></button>
+      <button data-cat="boys"  data-i18n="cat_boys"></button>
+      <button data-cat="girls" data-i18n="cat_girls"></button>
+      <button data-cat="baby"   data-i18n="cat_baby"></button>
+      <button data-cat="special" data-i18n="cat_special"></button>
+      <button id="cartBtn" onclick="openCart()">
+        <span id="cartLabel"></span>
+        <span class="cart-badge" id="cartCount">0</span>
+      </button>
+      <button class="lang-switch" id="langSwitch" onclick="toggleLang()"></button>
     </div>
   </div>
 </header>
 
 <div class="container">
+  <section class="hero">
+    <div class="hero-top" data-i18n="heroTop"></div>
+    <h1 class="hero-title">
+      <span data-i18n="heroTitle1"></span><br>
+      <span data-i18n="heroTitle2"></span>
+    </h1>
+    <p class="hero-desc" data-i18n="heroDesc"></p>
+  </section>
   <div class="product-grid" id="productGrid"></div>
 </div>
 
@@ -125,55 +168,127 @@
 <div id="cartModal">
   <div class="cart-box">
     <div class="cart-head">
-      <h3>Cart</h3>
+      <h3 data-i18n="cart"></h3>
       <button id="closeCart">&times;</button>
     </div>
     <div class="cart-body" id="cartList"></div>
     <div class="cart-total">
-      <span>Total</span>
+      <span data-i18n="total"></span>
       <span>$<span id="cartTotal">0.00</span></span>
     </div>
     <div class="cart-foot">
-      <button id="checkoutBtn">Submit Order</button>
+      <button id="checkoutBtn" data-i18n="submit"></button>
     </div>
   </div>
 </div>
 
 <script>
-/* ====================== 商品数据 ======================
-   后续可在后台 KV 中维护；图片把 src 换成真实图片链接即可
-*/
+/* ====================== 双语文案 ====================== */
+const I18N = {
+  en: {
+    logo: "MOOSE Kids",
+    heroTop: "KIDS FASHION COLLECTION",
+    heroTitle1: "Curated kids' wear,",
+    heroTitle2: "designed for every season.",
+    heroDesc: "Browse the styles below. If you like a piece, copy its link or reach out to us on WeChat or by phone — we'll get back to you.",
+    cat_all: "All", cat_boys: "Boys", cat_girls: "Girls",
+    cat_baby: "Baby", cat_special: "Special Offer",
+    cart: "Cart", addToCart: "Add to Cart",
+    empty: "No products yet", cartEmpty: "Cart is empty",
+    total: "Total", submit: "Submit Order", remove: "Remove",
+    promptName: "Customer name:", promptPhone: "Contact phone:", promptAddress: "Shipping address:",
+    addedToCart: " added to cart",
+    cartEmptyAlert: "Cart is empty!",
+    orderPlaced: "Order placed! Order ID: ",
+    submitFailed: "Submit failed: ",
+    nameRequired: "Name is required",
+    phoneRequired: "Phone is required"
+  },
+  ar: {
+    logo: "MOOSE أطفال",
+    heroTop: "مجموعة أزياء الأطفال",
+    heroTitle1: "ملابس أطفال مختارة بعناية،",
+    heroTitle2: "مصممة لكل موسم.",
+    heroDesc: "تصفح التصاميم أدناه. إذا أعجبك أي قطعة، انسخ رابطها أو تواصل معنا عبر ويشات أو الهاتف — وسنرد عليك.",
+    cat_all: "الكل", cat_boys: "أولاد", cat_girls: "بنات",
+    cat_baby: "رضّع", cat_special: "عروض خاصة",
+    cart: "السلة", addToCart: "أضف إلى السلة",
+    empty: "لا توجد منتجات بعد", cartEmpty: "السلة فارغة",
+    total: "الإجمالي", submit: "إرسال الطلب", remove: "حذف",
+    promptName: "اسم العميل:", promptPhone: "رقم الهاتف:", promptAddress: "عنوان الشحن:",
+    addedToCart: " أُضيف إلى السلة",
+    cartEmptyAlert: "السلة فارغة!",
+    orderPlaced: "تم تقديم الطلب! رقم الطلب: ",
+    submitFailed: "فشل الإرسال: ",
+    nameRequired: "الاسم مطلوب",
+    phoneRequired: "الهاتف مطلوب"
+  }
+};
+
+/* ====================== 商品数据（双语名称） ====================== */
 const products = [
-  { id:1, name:"Moose Hoodie",   cat:"boys",    price:12.50, img:"" },
-  { id:2, name:"Baby Romper",    cat:"baby",    price:8.90,  img:"" },
-  { id:3, name:"Girls Dress",    cat:"girls",   price:15.00, img:"" },
-  { id:4, name:"Winter Jacket",  cat:"special", price:18.00, img:"" },
-  { id:5, name:"Boys T-Shirt",   cat:"boys",    price:6.50,  img:"" },
-  { id:6, name:"Baby Pants",     cat:"baby",    price:7.20,  img:"" },
-  { id:7, name:"Girls Sweater",  cat:"girls",   price:13.40, img:"" },
-  { id:8, name:"Special Coat",   cat:"special", price:22.00, img:"" }
+  { id:1,  nameEn:"Moose Hoodie",  nameAr:"هودي موس",     cat:"boys",    price:12.50, img:"" },
+  { id:2,  nameEn:"Baby Romper",   nameAr:"بدلة رضيع",    cat:"baby",    price:8.90,  img:"" },
+  { id:3,  nameEn:"Girls Dress",   nameAr:"فستان بنات",  cat:"girls",   price:15.00, img:"" },
+  { id:4,  nameEn:"Winter Jacket",  nameAr:"جاكيت شتوي",   cat:"special", price:18.00, img:"" },
+  { id:5,  nameEn:"Boys T-Shirt",  nameAr:"تيشيرت أولاد", cat:"boys",    price:6.50,  img:"" },
+  { id:6,  nameEn:"Baby Pants",    nameAr:"بنطلون رضيع",  cat:"baby",    price:7.20,  img:"" },
+  { id:7,  nameEn:"Girls Sweater", nameAr:"سويتر بنات",   cat:"girls",   price:13.40, img:"" },
+  { id:8,  nameEn:"Special Coat",  nameAr:"معطف خاص",     cat:"special", price:22.00, img:"" }
 ];
 
+let currentLang = localStorage.getItem('lang') || 'en';
 let currentCat = 'all';
 
+const t = (key) => I18N[currentLang][key];
+
+/* ====================== 语言切换 ====================== */
+function toggleLang(){
+  currentLang = currentLang === 'en' ? 'ar' : 'en';
+  localStorage.setItem('lang', currentLang);
+  applyLang();
+}
+
+function applyLang(){
+  const isAr = currentLang === 'ar';
+  document.body.dir = isAr ? 'rtl' : 'ltr';
+  document.documentElement.lang = isAr ? 'ar' : 'en';
+
+  // 静态文案
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelector('.logo').textContent = t('logo');
+  document.getElementById('cartLabel').textContent = t('cart');
+  document.getElementById('langSwitch').textContent = isAr ? 'EN' : 'عربي';
+
+  renderProducts();
+  renderCart();
+  updateBadge();
+}
+
 /* ====================== 渲染商品 ====================== */
+function productName(p){
+  return currentLang === 'ar' ? p.nameAr : p.nameEn;
+}
+
 function renderProducts(){
   const grid = document.getElementById('productGrid');
   const list = currentCat === 'all' ? products : products.filter(p => p.cat === currentCat);
 
   if(list.length === 0){
-    grid.innerHTML = '<div class="empty">No products yet</div>';
+    grid.innerHTML = '<div class="empty">' + t('empty') + '</div>';
     return;
   }
 
   grid.innerHTML = list.map(p => `
     <div class="card">
-      <div class="card-img">${p.img ? `<img src="${p.img}" alt="${p.name}">` : 'Photo'}</div>
+      <div class="card-img">${p.img ? `<img src="${p.img}" alt="${productName(p)}">` : 'Photo'}</div>
       <div class="card-body">
-        <div class="card-cat">${p.cat}</div>
-        <div class="card-name">${p.name}</div>
+        <div class="card-cat">${t('cat_' + p.cat)}</div>
+        <div class="card-name">${productName(p)}</div>
         <div class="card-price">$${p.price.toFixed(2)}</div>
-        <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+        <button class="add-btn" onclick="addToCart(${p.id})">${t('addToCart')}</button>
       </div>
     </div>
   `).join('');
@@ -182,10 +297,15 @@ function renderProducts(){
 /* ====================== 分类筛选 ====================== */
 function filterCat(cat, btn){
   currentCat = cat;
-  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav button[data-cat]').forEach(b => b.classList.remove('active'));
   if(btn) btn.classList.add('active');
   renderProducts();
 }
+
+/* 分类按钮事件绑定 */
+document.querySelectorAll('.nav button[data-cat]').forEach(btn => {
+  btn.onclick = () => filterCat(btn.dataset.cat, btn);
+});
 
 /* ====================== 购物车（localStorage） ====================== */
 function getCart(){
@@ -193,6 +313,15 @@ function getCart(){
 }
 function saveCart(cart){
   localStorage.setItem('cart', JSON.stringify(cart));
+}
+
+/* 购物车总件数（含数量），更新按钮角标 */
+function cartTotalCount(){
+  return getCart().reduce((s, item) => s + (item.qty || 1), 0);
+}
+function updateBadge(){
+  const badge = document.getElementById('cartCount');
+  if(badge) badge.innerText = cartTotalCount();
 }
 
 function addToCart(id){
@@ -203,10 +332,11 @@ function addToCart(id){
   if(exist){
     exist.qty = (exist.qty || 1) + 1;
   }else{
-    cart.push({ id:product.id, name:product.name, price:product.price, qty:1 });
+    cart.push({ id:product.id, nameEn:product.nameEn, nameAr:product.nameAr, price:product.price, qty:1 });
   }
   saveCart(cart);
-  alert(product.name + ' added to cart');
+  updateBadge();
+  alert(productName(product) + t('addedToCart'));
 }
 
 function openCart(){
@@ -217,13 +347,17 @@ function closeCart(){
   document.getElementById('cartModal').style.display = 'none';
 }
 
+function cartName(item){
+  return currentLang === 'ar' ? (item.nameAr || item.nameEn) : item.nameEn;
+}
+
 function renderCart(){
   const cart = getCart();
   const wrap = document.getElementById('cartList');
   const totalEl = document.getElementById('cartTotal');
 
   if(cart.length === 0){
-    wrap.innerHTML = '<div class="cart-empty">Cart is empty</div>';
+    wrap.innerHTML = '<div class="cart-empty">' + t('cartEmpty') + '</div>';
     totalEl.innerText = '0.00';
     return;
   }
@@ -235,10 +369,10 @@ function renderCart(){
     return `
       <div class="cart-item">
         <div class="info">
-          <div class="name">${item.name}</div>
+          <div class="name">${cartName(item)}</div>
           <div class="price">$${Number(item.price).toFixed(2)} x ${item.qty || 1}</div>
         </div>
-        <button class="del" onclick="removeItem(${idx})">Remove</button>
+        <button class="del" onclick="removeItem(${idx})">${t('remove')}</button>
       </div>
     `;
   }).join('');
@@ -251,6 +385,7 @@ function removeItem(index){
   cart.splice(index, 1);
   saveCart(cart);
   renderCart();
+  updateBadge();
 }
 
 /* ====================== 提交订单（POST /api/order） ====================== */
@@ -258,6 +393,7 @@ async function submitOrder(cartData, customerInfo){
   const payload = {
     cart: cartData,
     customer: customerInfo,
+    lang: currentLang,
     createTime: new Date().toLocaleString()
   };
   const res = await fetch('/api/order', {
@@ -267,16 +403,17 @@ async function submitOrder(cartData, customerInfo){
   });
   const ret = await res.json();
   if(ret.success){
-    alert('Order placed! Order ID: ' + ret.orderId);
+    alert(t('orderPlaced') + ret.orderId);
     localStorage.removeItem('cart');
     closeCart();
     renderCart();
+    updateBadge();
   }else{
-    alert('Submit failed: ' + ret.msg);
+    alert(t('submitFailed') + ret.msg);
   }
 }
 
-/* 结算按钮事件 */
+/* ====================== 事件绑定 ====================== */
 document.getElementById('closeCart').onclick = closeCart;
 document.getElementById('cartModal').addEventListener('click', function(e){
   if(e.target === this) closeCart();
@@ -287,21 +424,21 @@ if(checkoutBtn){
   checkoutBtn.onclick = function(){
     const cart = getCart();
     if(cart.length === 0){
-      alert('Cart is empty!');
+      alert(t('cartEmptyAlert'));
       return;
     }
-    const name = prompt('Customer name:');
-    if(!name){ alert('Name is required'); return; }
-    const phone = prompt('Contact phone:');
-    if(!phone){ alert('Phone is required'); return; }
-    const address = prompt('Shipping address:');
+    const name = prompt(t('promptName'));
+    if(!name){ alert(t('nameRequired')); return; }
+    const phone = prompt(t('promptPhone'));
+    if(!phone){ alert(t('phoneRequired')); return; }
+    const address = prompt(t('promptAddress'));
 
     submitOrder(cart, { name, phone, address });
   };
 }
 
 /* ====================== 初始化 ====================== */
-renderProducts();
+applyLang();
 </script>
 </body>
 </html>

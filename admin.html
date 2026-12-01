@@ -2,43 +2,172 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>订单管理后台 | MOOSE Kids</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Admin | MOOSE Kids</title>
 <style>
-*{box-sizing:border-box;font-family:Arial}
-body{padding:20px;background:#f5f5f5}
-h2{margin-bottom:16px}
-.btn{padding:8px 16px;background:#222;color:#fff;border:none;border-radius:6px;cursor:pointer;margin-bottom:16px}
-.order-card{background:#fff;padding:16px;border-radius:10px;margin-bottom:12px}
-.order-id{font-weight:bold;color:#3366cc}
-pre{background:#f3f3f3;padding:10px;overflow:auto;font-size:12px}
+  :root{
+    --cream:#f7f3ec;
+    --paper:#fffdf9;
+    --ink:#2b2620;
+    --muted:#8a7f70;
+    --line:#e9e1d4;
+    --btn:#2b2620;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Times New Roman',Georgia,serif}
+  body{background:var(--cream);color:var(--ink);padding:32px 24px}
+  .wrap{max-width:1000px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+  h1{font-size:34px;font-weight:700;letter-spacing:1px}
+  .stats{display:flex;gap:20px;font-size:15px;color:var(--muted)}
+  .stats b{color:var(--ink)}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .btn{padding:10px 20px;background:var(--btn);color:var(--cream);border:none;border-radius:999px;cursor:pointer;font-size:14px}
+  .btn:hover{opacity:.85}
+  .lang-switch{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:10px 18px;border-radius:999px;cursor:pointer;font-size:14px}
+  .order-card{background:var(--paper);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 2px 12px rgba(80,60,30,.06)}
+  .order-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .order-id{font-weight:700;color:#3366cc}
+  .order-time{font-size:12px;color:var(--muted)}
+  .customer{font-size:14px;margin-bottom:12px;line-height:1.8}
+  .customer span{color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  .order-sum{margin-top:12px;text-align:right;font-weight:700}
+  .empty{text-align:center;color:var(--muted);padding:60px 0}
+  .err{color:#a8543f}
+  [dir="rtl"] th,[dir="rtl"] td{text-align:right}
 </style>
 </head>
 <body>
-<h2>订单列表</h2>
-<button class="btn" onclick="loadOrders()">刷新订单</button>
-<div id="container"></div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-i18n="title"></h1>
+      <div class="stats">
+        <span data-i18n="orders"></span>: <b id="statCount">0</b>
+        <span data-i18n="total"></span>: <b>$<span id="statTotal">0.00</span></b>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="lang-switch" id="langSwitch" onclick="toggleLang()"></button>
+      <button class="btn" onclick="loadOrders()" data-i18n="refresh"></button>
+    </div>
+  </header>
+  <div id="container"></div>
+</div>
 
 <script>
-async function loadOrders(){
-  const res=await fetch('/api/allOrders');
-  const list=await res.json();
-  const wrap=document.getElementById('container');
-  wrap.innerHTML=''
-  if(!list.length){
-    wrap.innerHTML='<p>暂无订单</p>';
-    return
+const I18N = {
+  en: {
+    title: "Order Management",
+    orders: "Orders", total: "Total", refresh: "Refresh",
+    name: "Name", phone: "Phone", address: "Address",
+    product: "Product", price: "Price", qty: "Qty", subtotal: "Subtotal",
+    empty: "No orders yet", loading: "Loading...",
+    loadFailed: "Failed to load orders: "
+  },
+  ar: {
+    title: "إدارة الطلبات",
+    orders: "الطلبات", total: "الإجمالي", refresh: "تحديث",
+    name: "الاسم", phone: "الهاتف", address: "العنوان",
+    product: "المنتج", price: "السعر", qty: "الكمية", subtotal: "الإجمالي الفرعي",
+    empty: "لا توجد طلبات بعد", loading: "جارٍ التحميل...",
+    loadFailed: "فشل تحميل الطلبات: "
   }
-  list.forEach(ord=>{
-    const div=document.createElement('div');
-    div.className='order-card';
-    div.innerHTML=`
-      <div class="order-id">订单号：${ord.orderId}</div>
-      <pre>${JSON.stringify(ord.info,null,2)}</pre>
-    `
-    wrap.appendChild(div)
-  })
+};
+
+let currentLang = localStorage.getItem('adminLang') || 'en';
+const t = (key) => I18N[currentLang][key];
+
+function toggleLang(){
+  currentLang = currentLang === 'en' ? 'ar' : 'en';
+  localStorage.setItem('adminLang', currentLang);
+  applyLang();
 }
-loadOrders()
+
+function applyLang(){
+  const isAr = currentLang === 'ar';
+  document.body.dir = isAr ? 'rtl' : 'ltr';
+  document.documentElement.lang = isAr ? 'ar' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.getElementById('langSwitch').textContent = isAr ? 'EN' : 'عربي';
+}
+
+function itemName(item){
+  if(currentLang === 'ar') return item.nameAr || item.nameEn || item.name || '-';
+  return item.nameEn || item.name || '-';
+}
+
+async function loadOrders(){
+  const wrap = document.getElementById('container');
+  wrap.innerHTML = '<div class="empty">' + t('loading') + '</div>';
+
+  let list;
+  try{
+    const res = await fetch('/api/allOrders');
+    list = await res.json();
+    if(!Array.isArray(list)) throw new Error('Bad response');
+  }catch(e){
+    wrap.innerHTML = '<div class="empty err">' + t('loadFailed') + e.message + '</div>';
+    return;
+  }
+
+  if(list.length === 0){
+    wrap.innerHTML = '<div class="empty">' + t('empty') + '</div>';
+    document.getElementById('statCount').innerText = '0';
+    document.getElementById('statTotal').innerText = '0.00';
+    return;
+  }
+
+  let grandTotal = 0;
+
+  wrap.innerHTML = list.map(ord => {
+    const info = ord.info || {};
+    const cart = info.cart || [];
+    const customer = info.customer || {};
+    const orderTotal = cart.reduce((s, item) => s + Number(item.price) * (item.qty || 1), 0);
+    grandTotal += orderTotal;
+
+    const rows = cart.map(item => `
+      <tr>
+        <td>${itemName(item)}</td>
+        <td>$${Number(item.price).toFixed(2)}</td>
+        <td>x ${item.qty || 1}</td>
+        <td>$${(Number(item.price) * (item.qty || 1)).toFixed(2)}</td>
+      </tr>
+    `).join('');
+
+    return `
+      <div class="order-card">
+        <div class="order-head">
+          <div class="order-id">${ord.orderId}</div>
+          <div class="order-time">${info.createTime || ''}</div>
+        </div>
+        <div class="customer">
+          <div><span>${t('name')}:</span> ${customer.name || '-'}</div>
+          <div><span>${t('phone')}:</span> ${customer.phone || '-'}</div>
+          <div><span>${t('address')}:</span> ${customer.address || '-'}</div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>${t('product')}</th><th>${t('price')}</th><th>${t('qty')}</th><th>${t('subtotal')}</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="order-sum">${t('total')}: $${orderTotal.toFixed(2)}</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('statCount').innerText = list.length;
+  document.getElementById('statTotal').innerText = grandTotal.toFixed(2);
+}
+
+applyLang();
+loadOrders();
 </script>
 </body>
 </html>
