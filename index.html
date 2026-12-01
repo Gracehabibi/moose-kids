@@ -3,79 +3,305 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MOOSE Kids Catalog</title>
-<link rel="stylesheet" href="style.css">
+<title>MOOSE Kids</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+  body{background:#f7f7f7;color:#222}
+
+  /* ===== Header ===== */
+  header{
+    background:#fff;
+    padding:18px 24px;
+    box-shadow:0 1px 4px rgba(0,0,0,.08);
+    position:sticky;top:0;z-index:100;
+  }
+  .header-top{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+    max-width:1200px;margin:0 auto;
+  }
+  .logo{font-size:22px;font-weight:900;letter-spacing:2px}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .nav button{
+    border:1px solid #ddd;background:#fff;padding:8px 14px;border-radius:20px;
+    cursor:pointer;font-size:14px;transition:.2s;
+  }
+  .nav button.active,.nav button:hover{background:#222;color:#fff;border-color:#222}
+  #cartBtn{background:#222;color:#fff;border-color:#222}
+  #cartBtn:hover{opacity:.85}
+
+  /* ===== Product Grid ===== */
+  .container{max-width:1200px;margin:0 auto;padding:24px}
+  .product-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:20px;
+  }
+  .card{
+    background:#fff;border-radius:12px;overflow:hidden;
+    box-shadow:0 1px 6px rgba(0,0,0,.08);transition:.2s;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+  .card-img{
+    width:100%;aspect-ratio:3/4;background:#eee;
+    display:flex;align-items:center;justify-content:center;color:#999;font-size:14px;
+    overflow:hidden;
+  }
+  .card-img img{width:100%;height:100%;object-fit:cover}
+  .card-body{padding:14px}
+  .card-cat{font-size:12px;color:#888;text-transform:uppercase;letter-spacing:1px}
+  .card-name{font-size:15px;font-weight:600;margin:6px 0}
+  .card-price{font-size:16px;color:#222;font-weight:700;margin:6px 0 12px}
+  .add-btn{
+    width:100%;padding:10px;background:#222;color:#fff;border:none;border-radius:8px;
+    cursor:pointer;font-size:14px;
+  }
+  .add-btn:hover{opacity:.85}
+  .empty{grid-column:1/-1;text-align:center;color:#999;padding:60px 0}
+
+  /* ===== Cart Modal ===== */
+  #cartModal{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;
+    align-items:center;justify-content:center;padding:16px;
+  }
+  .cart-box{
+    width:100%;max-width:500px;background:#fff;border-radius:14px;
+    max-height:85vh;overflow:auto;
+  }
+  .cart-head{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:18px 20px;border-bottom:1px solid #eee;
+  }
+  .cart-head h3{font-size:18px}
+  #closeCart{border:none;background:none;font-size:24px;cursor:pointer;line-height:1}
+  .cart-body{padding:16px 20px}
+  .cart-item{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:12px 0;border-bottom:1px solid #eee;
+  }
+  .cart-item .info{flex:1}
+  .cart-item .name{font-size:15px;font-weight:600}
+  .cart-item .price{font-size:14px;color:#555;margin-top:4px}
+  .cart-item .del{border:none;background:#f3f3f3;padding:6px 10px;border-radius:6px;cursor:pointer;color:#c0392b}
+  .cart-total{
+    display:flex;justify-content:space-between;padding:16px 20px 0;
+    font-size:17px;font-weight:700;
+  }
+  .cart-foot{padding:16px 20px 20px}
+  #checkoutBtn{
+    width:100%;padding:13px;background:#222;color:#fff;border:none;border-radius:10px;
+    font-size:15px;cursor:pointer;
+  }
+  #checkoutBtn:hover{opacity:.85}
+  .cart-empty{text-align:center;color:#999;padding:30px 0}
+
+  /* ===== Responsive ===== */
+  @media(max-width:600px){
+    .header-top{flex-direction:column;align-items:flex-start}
+    .product-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+  }
+</style>
 </head>
 <body>
-<div class="container">
-  <header class="site-header">
-    <div class="brand">MOOSE Kids</div>
-    <div class="header-right">
-      <div class="lang-switch">
-        <button id="btnEn">EN</button>
-        <button id="btnAr">عربي</button>
-      </div>
-      <button class="cart-btn" id="cartBtn">Cart <span id="cartBadge">0</span></button>
-      <button class="member-btn" id="memberBtn">Member Price</button>
-    </div>
-  </header>
 
-  <nav class="main-nav">
-    <a href="#" data-filter="all">All</a>
-    <a href="#" data-filter="Boys">Boys</a>
-    <a href="#" data-filter="Girls">Girls</a>
-    <a href="#" data-filter="Baby">Baby</a>
-    <a href="#" data-filter="Special Offer">Special Offer</a>
-  </nav>
-
-  <div class="grid" id="productGrid"></div>
-</div>
-
-<!-- 商品详情弹窗 -->
-<div class="modal" id="modal">
-  <div class="modal-content">
-    <span class="close">&times;</span>
-    <div class="modal-gallery" id="modalGallery"></div>
-    <div class="modal-info">
-      <h2 id="modalTitle"></h2>
-      <p><strong>Item No.:</strong> <span id="modalSku"></span></p>
-      <p><strong>Category:</strong> <span id="modalCat"></span></p>
-      <p><strong>Season:</strong> <span id="modalSeason"></span></p>
-      <p><strong>Fabric:</strong> <span id="modalFabric"></span></p>
-      <p><strong>Size:</strong> <span id="modalSize"></span></p>
-      <p id="modalPrice"></p>
-      <p id="modalDesc"></p>
-      <div class="action-buttons">
-        <button id="addCartBtn">Add to Cart</button>
-        <button id="copyLinkBtn">Copy Link</button>
-      </div>
+<header>
+  <div class="header-top">
+    <div class="logo">MOOSE Kids</div>
+    <div class="nav">
+      <button class="active" onclick="filterCat('all',this)">All</button>
+      <button onclick="filterCat('boys',this)">Boys</button>
+      <button onclick="filterCat('girls',this)">Girls</button>
+      <button onclick="filterCat('baby',this)">Baby</button>
+      <button onclick="filterCat('special',this)">Special Offer</button>
+      <button id="cartBtn" onclick="openCart()">Cart</button>
     </div>
   </div>
+</header>
+
+<div class="container">
+  <div class="product-grid" id="productGrid"></div>
 </div>
 
 <!-- 购物车弹窗 -->
-<div class="modal" id="cartModal">
-  <div class="modal-content">
-    <span class="close-cart">&times;</span>
-    <h2>Shopping List</h2>
-    <div id="cartList"></div>
-    <div class="cart-actions">
-      <button id="copyOrderBtn">Copy Order to WeChat</button>
-      <button id="clearCartBtn">Clear All</button>
+<div id="cartModal">
+  <div class="cart-box">
+    <div class="cart-head">
+      <h3>Cart</h3>
+      <button id="closeCart">&times;</button>
+    </div>
+    <div class="cart-body" id="cartList"></div>
+    <div class="cart-total">
+      <span>Total</span>
+      <span>$<span id="cartTotal">0.00</span></span>
+    </div>
+    <div class="cart-foot">
+      <button id="checkoutBtn">Submit Order</button>
     </div>
   </div>
 </div>
 
-<!-- 会员口令弹窗 -->
-<div class="modal" id="memberModal">
-  <div class="modal-content">
-    <span class="close-member">&times;</span>
-    <h2>Member Login (View Price)</h2>
-    <input type="text" id="memberPwdInput" placeholder="Enter member password">
-    <button id="memberSubmit">Confirm</button>
-  </div>
-</div>
+<script>
+/* ====================== 商品数据 ======================
+   后续可在后台 KV 中维护；图片把 src 换成真实图片链接即可
+*/
+const products = [
+  { id:1, name:"Moose Hoodie",   cat:"boys",    price:12.50, img:"" },
+  { id:2, name:"Baby Romper",    cat:"baby",    price:8.90,  img:"" },
+  { id:3, name:"Girls Dress",    cat:"girls",   price:15.00, img:"" },
+  { id:4, name:"Winter Jacket",  cat:"special", price:18.00, img:"" },
+  { id:5, name:"Boys T-Shirt",   cat:"boys",    price:6.50,  img:"" },
+  { id:6, name:"Baby Pants",     cat:"baby",    price:7.20,  img:"" },
+  { id:7, name:"Girls Sweater",  cat:"girls",   price:13.40, img:"" },
+  { id:8, name:"Special Coat",   cat:"special", price:22.00, img:"" }
+];
 
-<script src="script.js"></script>
+let currentCat = 'all';
+
+/* ====================== 渲染商品 ====================== */
+function renderProducts(){
+  const grid = document.getElementById('productGrid');
+  const list = currentCat === 'all' ? products : products.filter(p => p.cat === currentCat);
+
+  if(list.length === 0){
+    grid.innerHTML = '<div class="empty">No products yet</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(p => `
+    <div class="card">
+      <div class="card-img">${p.img ? `<img src="${p.img}" alt="${p.name}">` : 'Photo'}</div>
+      <div class="card-body">
+        <div class="card-cat">${p.cat}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-price">$${p.price.toFixed(2)}</div>
+        <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ====================== 分类筛选 ====================== */
+function filterCat(cat, btn){
+  currentCat = cat;
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderProducts();
+}
+
+/* ====================== 购物车（localStorage） ====================== */
+function getCart(){
+  return JSON.parse(localStorage.getItem('cart') || '[]');
+}
+function saveCart(cart){
+  localStorage.setItem('cart', JSON.stringify(cart));
+}
+
+function addToCart(id){
+  const product = products.find(p => p.id === id);
+  if(!product) return;
+  const cart = getCart();
+  const exist = cart.find(item => item.id === id);
+  if(exist){
+    exist.qty = (exist.qty || 1) + 1;
+  }else{
+    cart.push({ id:product.id, name:product.name, price:product.price, qty:1 });
+  }
+  saveCart(cart);
+  alert(product.name + ' added to cart');
+}
+
+function openCart(){
+  document.getElementById('cartModal').style.display = 'flex';
+  renderCart();
+}
+function closeCart(){
+  document.getElementById('cartModal').style.display = 'none';
+}
+
+function renderCart(){
+  const cart = getCart();
+  const wrap = document.getElementById('cartList');
+  const totalEl = document.getElementById('cartTotal');
+
+  if(cart.length === 0){
+    wrap.innerHTML = '<div class="cart-empty">Cart is empty</div>';
+    totalEl.innerText = '0.00';
+    return;
+  }
+
+  let sum = 0;
+  wrap.innerHTML = cart.map((item, idx) => {
+    const line = Number(item.price) * (item.qty || 1);
+    sum += line;
+    return `
+      <div class="cart-item">
+        <div class="info">
+          <div class="name">${item.name}</div>
+          <div class="price">$${Number(item.price).toFixed(2)} x ${item.qty || 1}</div>
+        </div>
+        <button class="del" onclick="removeItem(${idx})">Remove</button>
+      </div>
+    `;
+  }).join('');
+
+  totalEl.innerText = sum.toFixed(2);
+}
+
+function removeItem(index){
+  const cart = getCart();
+  cart.splice(index, 1);
+  saveCart(cart);
+  renderCart();
+}
+
+/* ====================== 提交订单（POST /api/order） ====================== */
+async function submitOrder(cartData, customerInfo){
+  const payload = {
+    cart: cartData,
+    customer: customerInfo,
+    createTime: new Date().toLocaleString()
+  };
+  const res = await fetch('/api/order', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const ret = await res.json();
+  if(ret.success){
+    alert('Order placed! Order ID: ' + ret.orderId);
+    localStorage.removeItem('cart');
+    closeCart();
+    renderCart();
+  }else{
+    alert('Submit failed: ' + ret.msg);
+  }
+}
+
+/* 结算按钮事件 */
+document.getElementById('closeCart').onclick = closeCart;
+document.getElementById('cartModal').addEventListener('click', function(e){
+  if(e.target === this) closeCart();
+});
+
+const checkoutBtn = document.getElementById('checkoutBtn');
+if(checkoutBtn){
+  checkoutBtn.onclick = function(){
+    const cart = getCart();
+    if(cart.length === 0){
+      alert('Cart is empty!');
+      return;
+    }
+    const name = prompt('Customer name:');
+    if(!name){ alert('Name is required'); return; }
+    const phone = prompt('Contact phone:');
+    if(!phone){ alert('Phone is required'); return; }
+    const address = prompt('Shipping address:');
+
+    submitOrder(cart, { name, phone, address });
+  };
+}
+
+/* ====================== 初始化 ====================== */
+renderProducts();
+</script>
 </body>
 </html>
