@@ -5,698 +5,344 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MOOSE Kids</title>
 <style>
-  :root{
-    --cream:#f7f3ec;
-    --paper:#fffdf9;
-    --ink:#2b2620;
-    --muted:#8a7f70;
-    --line:#e9e1d4;
-    --btn:#2b2620;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;font-family:'Times New Roman',Georgia,serif}
-  body{background:var(--cream);color:var(--ink)}
-  body[dir="rtl"]{font-family:'Times New Roman',Georgia,serif}
-
-  /* ===== Header ===== */
-  header{
-    background:var(--paper);
-    padding:20px 24px;
-    border-bottom:1px solid var(--line);
-    position:sticky;top:0;z-index:100;
-  }
-  .header-top{
-    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
-    max-width:1200px;margin:0 auto;
-  }
-  .logo{font-size:24px;font-weight:700;letter-spacing:2px}
-  .nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .nav button{
-    border:1px solid var(--line);background:var(--paper);color:var(--ink);
-    padding:8px 16px;border-radius:999px;cursor:pointer;font-size:14px;transition:.2s;
-  }
-  .nav button.active,.nav button:hover{background:var(--btn);color:var(--cream);border-color:var(--btn)}
-  #cartBtn{background:var(--btn);color:var(--cream);border-color:var(--btn);position:relative}
-  #cartBtn:hover{opacity:.85}
-  .cart-badge{
-    position:absolute;top:-7px;right:-7px;
-    min-width:20px;height:20px;padding:0 5px;
-    background:#a8543f;color:#fff;border-radius:999px;
-    display:grid;place-items:center;
-    font-size:12px;font-weight:700;line-height:1;
-  }
-  .member-btn{
-    border:1px solid var(--line);background:var(--paper);color:var(--ink);
-    padding:8px 16px;border-radius:999px;cursor:pointer;font-size:14px;transition:.2s;
-  }
-  .member-btn:hover{background:var(--cream)}
-  .member-btn.logged{background:var(--btn);color:var(--cream);border-color:var(--btn)}
-  .price-locked{font-size:14px;color:var(--muted);font-style:italic;min-height:24px}
-  .card .locked-tip{font-size:12px;color:var(--muted);margin:2px 0 12px}
-  .lang-switch{
-    border:1px solid var(--line);background:var(--paper);color:var(--ink);
-    padding:8px 14px;border-radius:999px;cursor:pointer;font-size:14px;
-  }
-  .lang-switch:hover{background:var(--cream)}
-
-  /* ===== Product Grid ===== */
-  .container{max-width:1200px;margin:0 auto;padding:28px 24px}
-  .product-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
-    gap:22px;
-  }
-  .card{
-    background:var(--paper);border-radius:16px;overflow:hidden;
-    box-shadow:0 2px 12px rgba(80,60,30,.06);transition:.2s;
-  }
-  .card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(80,60,30,.12)}
-  .card-img{
-    width:100%;aspect-ratio:3/4;background:#ece5d8;
-    display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;
-    overflow:hidden;
-  }
-  .card-img img{width:100%;height:100%;object-fit:cover}
-  .card-body{padding:16px}
-  .card-cat{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
-  .card-name{font-size:16px;font-weight:600;margin:6px 0}
-  .card-price{font-size:17px;color:var(--ink);font-weight:700;margin:6px 0 12px}
-  .add-btn{
-    width:100%;padding:11px;background:var(--btn);color:var(--cream);border:none;border-radius:999px;
-    cursor:pointer;font-size:14px;letter-spacing:.5px;
-  }
-  .add-btn:hover{opacity:.85}
-  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 0}
-
-  /* ===== Hero 标题区 ===== */
-  .hero{text-align:center;padding:56px 20px 40px}
-  .hero-top{font-size:15px;letter-spacing:3px;color:var(--muted);margin-bottom:16px;text-transform:uppercase}
-  .hero-title{font-size:44px;line-height:1.15;font-weight:normal;margin-bottom:18px}
-  .hero-desc{font-size:17px;max-width:680px;margin:0 auto;color:var(--muted);line-height:1.7}
-  @media(max-width:600px){
-    .hero-title{font-size:30px}
-  }
-
-  /* ===== Contact 联系我们 ===== */
-  .contact{
-    max-width:680px;margin:40px auto 0;text-align:center;
-    background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:32px 24px;
-  }
-  .contact h2{font-size:22px;font-weight:700;margin-bottom:16px}
-  .contact-row{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;font-size:16px}
-  .contact-row a{color:var(--ink);text-decoration:none}
-  .contact-row a:hover{color:#a8543f}
-  .contact-label{color:var(--muted);font-size:13px;display:block;margin-bottom:4px}
-
-  /* ===== Cart Modal ===== */
-  #cartModal{
-    display:none;position:fixed;inset:0;background:rgba(43,38,32,.45);z-index:999;
-    align-items:center;justify-content:center;padding:16px;
-  }
-  .cart-box{
-    width:100%;max-width:500px;background:var(--paper);border-radius:20px;
-    max-height:85vh;overflow:auto;box-shadow:0 20px 50px rgba(43,38,32,.25);
-  }
-  .cart-head{
-    display:flex;justify-content:space-between;align-items:center;
-    padding:20px 24px;border-bottom:1px solid var(--line);
-  }
-  .cart-head h3{font-size:20px;font-weight:700;letter-spacing:1px}
-  #closeCart{border:none;background:none;font-size:26px;cursor:pointer;line-height:1;color:var(--muted)}
-  #closeCart:hover{color:var(--ink)}
-  .cart-body{padding:18px 24px}
-  .cart-item{
-    display:flex;justify-content:space-between;align-items:center;gap:10px;
-    padding:13px 0;border-bottom:1px solid var(--line);
-  }
-  .cart-item .info{flex:1}
-  .cart-item .name{font-size:15px;font-weight:600}
-  .cart-item .price{font-size:14px;color:var(--muted);margin-top:4px}
-  .cart-item .del{border:none;background:var(--cream);padding:7px 12px;border-radius:999px;cursor:pointer;color:#a8543f;font-size:13px}
-  .cart-item .del:hover{background:#f0e6d6}
-  .cart-total{
-    display:flex;justify-content:space-between;padding:18px 24px 0;
-    font-size:18px;font-weight:700;
-  }
-  .cart-foot{padding:18px 24px 24px}
-  #checkoutBtn{
-    width:100%;padding:14px;background:var(--btn);color:var(--cream);border:none;border-radius:999px;
-    font-size:15px;letter-spacing:1px;cursor:pointer;
-  }
-  #checkoutBtn:hover{opacity:.85}
-  .cart-empty{text-align:center;color:var(--muted);padding:30px 0}
-
-  /* ===== Detail 详情弹窗（多图画廊） ===== */
-  #detailModal{
-    display:none;position:fixed;inset:0;background:rgba(43,38,32,.55);z-index:1000;
-    align-items:center;justify-content:center;padding:16px;
-  }
-  .detail-box{
-    width:100%;max-width:560px;background:var(--paper);border-radius:22px;
-    max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(43,38,32,.3);
-  }
-  .detail-img-wrap{
-    position:relative;width:100%;aspect-ratio:1/1;background:#ece5d8;
-    display:flex;align-items:center;justify-content:center;overflow:hidden;
-  }
-  .detail-img-wrap img{width:100%;height:100%;object-fit:cover}
-  .detail-nav{
-    position:absolute;top:50%;transform:translateY(-50%);
-    width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;
-    background:rgba(255,253,249,.9);color:var(--ink);font-size:18px;line-height:1;
-    display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15);
-  }
-  .detail-nav.prev{left:14px}
-  .detail-nav.next{right:14px}
-  .detail-count{
-    position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
-    background:rgba(43,38,32,.7);color:#fff;font-size:13px;
-    padding:4px 12px;border-radius:999px;
-  }
-  .detail-thumbs{display:flex;gap:8px;padding:14px 20px 0;flex-wrap:wrap}
-  .detail-thumbs img{
-    width:52px;height:52px;object-fit:cover;border-radius:10px;cursor:pointer;
-    border:2px solid transparent;
-  }
-  .detail-thumbs img.active{border-color:var(--btn)}
-  .detail-body{padding:18px 24px 24px}
-  .detail-cat{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
-  .detail-name{font-size:20px;font-weight:700;margin:6px 0}
-  .detail-price{font-size:18px;font-weight:700;margin:8px 0 14px}
-  .detail-foot{display:flex;gap:10px;align-items:center}
-  .detail-close{
-    position:absolute;top:14px;right:14px;z-index:2;
-    width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;
-    background:rgba(255,253,249,.9);color:var(--ink);font-size:20px;line-height:1;
-  }
-
-  @media(max-width:600px){
-    .header-top{flex-direction:column;align-items:flex-start}
-    .product-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
-  }
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,serif;}
+body{background:#f8f5ee;color:#222;line-height:1.6;}
+header{display:flex;justify-content:space-between;align-items:center;padding:24px 40px;border-bottom:1px solid #eee;flex-wrap:wrap;gap:16px;}
+.logo{font-size:32px;font-weight:bold;}
+.nav-group{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.nav-btn{padding:10px 20px;border-radius:999px;border:1px solid #ddd;background:transparent;font-size:16px;cursor:pointer;}
+.nav-btn.active{background:#222;color:white;border-color:#222;}
+.cart-btn{position:relative;background:#222;color:white;border:none;}
+.cart-badge{position:absolute;top:-6px;right:-6px;background:#b84040;border-radius:50%;width:22px;height:22px;font-size:12px;display:grid;place-items:center;}
+.hero{text-align:center;padding:60px 20px;}
+.hero-sub{letter-spacing:2px;color:#666;margin-bottom:16px;}
+.hero h1{font-size:64px;line-height:1.2;margin-bottom:20px;font-weight:normal;}
+.hero-desc{color:#666;font-size:18px;max-width:700px;margin:0 auto;}
+.container{max-width:1400px;margin:0 auto;padding:0 40px 60px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:32px;}
+.card{background:white;border-radius:16px;overflow:hidden;cursor:pointer;transition:0.2s;position:relative;}
+.card:hover{transform:translateY(-4px);box-shadow:0 8px 20px #00000015;}
+.card-img{width:100%;height:320px;object-fit:cover;}
+.outstock-tag{position:absolute;top:12px;left:12px;background:#c82423;color:#fff;padding:4px 10px;border-radius:6px;font-size:14px;}
+.card-body{padding:16px;}
+.card-sku{font-size:16px;font-weight:bold;margin-bottom:4px;}
+.card-name{font-size:15px;margin-bottom:6px;}
+.card-cat{color:#777;font-size:14px;margin-bottom:4px;}
+.card-price{margin-bottom:4px;}
+.card-extra{font-size:13px;color:#777;}
+.card-minqty{font-size:14px;color:#999;margin-bottom:12px;}
+.addcart{width:100%;padding:10px;background:#222;color:white;border:none;border-radius:8px;cursor:pointer;}
+.addcart:disabled{background:#aaa;cursor:not-allowed;}
+/* 详情弹窗 */
+.modal{position:fixed;inset:0;background:#00000088;display:none;align-items:center;justify-content:center;z-index:999;}
+.modal.open{display:flex;}
+.modal-box{background:#fff;width:90%;max-width:900px;border-radius:16px;overflow:hidden;position:relative;max-height:90vh;display:flex;flex-direction:column;}
+.modal-close{position:absolute;top:16px;right:20px;font-size:28px;cursor:pointer;z-index:10;color:#222;}
+.slider-wrap{position:relative;}
+.slider-img{width:100%;max-height:500px;object-fit:contain;background:#f1f1f1;}
+.slider-arrow{position:absolute;top:50%;transform:translateY(-50%);background:#ffffffaa;border:none;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;}
+.arrow-left{left:12px;}
+.arrow-right{right:12px;}
+.thumb-row{display:flex;gap:8px;padding:12px;overflow-x:auto;}
+.thumb{width:70px;height:70px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent;}
+.thumb.active{border-color:#222;}
+.modal-info{padding:20px;}
+.modal-info h2{margin-bottom:8px;}
+.modal-info .cat{color:#666;margin-bottom:10px;}
+.modal-info .price{margin-bottom:6px;font-size:20px;}
+.modal-info .minqty{color:#999;margin-bottom:16px;}
+/* 购物车弹窗 */
+.cart-modal{position:fixed;top:0;right:0;width:420px;max-width:100%;height:100vh;background:white;transform:translateX(100%);transition:0.3s;z-index:1000;padding:24px;overflow-y:auto;}
+.cart-modal.open{transform:translateX(0);}
+.cart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.cart-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #eee;}
+.cart-item img{width:70px;height:70px;object-fit:cover;border-radius:6px;}
+.cart-item-info{flex:1;}
+.cart-qty-line{margin:6px 0;display:flex;gap:8px;align-items:center;}
+.cart-qty-btn{width:28px;height:28px;border:1px solid #ddd;background:#fff;border-radius:4px;cursor:pointer;}
+.cart-del{color:#b84040;cursor:pointer;}
+.cart-actions{margin-top:20px;display:grid;gap:12px;}
+.cart-action-btn{padding:12px;border-radius:8px;border:none;cursor:pointer;font-size:16px;}
+.copy-list{background:#222;color:white;}
+.member-login{margin-bottom:16px;display:flex;gap:8px;}
+.member-login input{flex:1;padding:8px;border:1px solid #ddd;border-radius:6px;}
+.ar-dir{direction:rtl;}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="header-top">
-    <div class="logo">MOOSE Kids</div>
-    <div class="nav">
-      <button class="active" data-cat="all"    data-i18n="cat_all"></button>
-      <button data-cat="boys"  data-i18n="cat_boys"></button>
-      <button data-cat="girls" data-i18n="cat_girls"></button>
-      <button data-cat="baby"   data-i18n="cat_baby"></button>
-      <button data-cat="special" data-i18n="cat_special"></button>
-      <button id="cartBtn" onclick="openCart()">
-        <span id="cartLabel"></span>
-        <span class="cart-badge" id="cartCount">0</span>
-      </button>
-      <button class="member-btn" id="memberBtn" onclick="toggleMember()"></button>
-      <button class="lang-switch" id="langSwitch" onclick="toggleLang()"></button>
-    </div>
+  <div class="logo">MOOSE Kids</div>
+  <div class="nav-group">
+    <button class="nav-btn active" data-filter="all">All</button>
+    <button class="nav-btn" data-filter="boys">Boys</button>
+    <button class="nav-btn" data-filter="girls">Girls</button>
+    <button class="nav-btn" data-filter="baby">Baby</button>
+    <button class="nav-btn" data-filter="offer">Special Offer</button>
+    <button class="nav-btn cart-btn" id="openCart">Cart <span class="cart-badge">0</span></button>
+    <button class="nav-btn" id="toggleLang">عربي</button>
   </div>
 </header>
 
-<div class="container">
-  <section class="hero">
-    <div class="hero-top" data-i18n="heroTop"></div>
-    <h1 class="hero-title">
-      <span data-i18n="heroTitle1"></span><br>
-      <span data-i18n="heroTitle2"></span>
-    </h1>
-    <p class="hero-desc" data-i18n="heroDesc"></p>
-  </section>
-  <div class="product-grid" id="productGrid"></div>
+<section class="hero">
+  <div class="hero-sub">KIDS FASHION COLLECTION</div>
+  <h1>Curated kids' wear,<br>designed for every season.</h1>
+  <p class="hero-desc">Browse the styles below. If you like a piece, copy its link or reach out to us on WeChat or by phone — we'll get back to you.</p>
+</section>
 
-  <section class="contact">
-    <h2 data-i18n="contactTitle"></h2>
-    <div class="contact-row">
-      <div>
-        <span class="contact-label" data-i18n="contactPhoneLabel"></span>
-        <a href="tel:13326465000">13326465000</a>
-      </div>
-      <div>
-        <span class="contact-label" data-i18n="contactWechatLabel"></span>
-        <span>13326465000</span>
-      </div>
-    </div>
-  </section>
+<div class="container">
+  <div class="grid" id="productGrid"></div>
 </div>
 
-<!-- 购物车弹窗 -->
-<div id="cartModal">
-  <div class="cart-box">
-    <div class="cart-head">
-      <h3 data-i18n="cart"></h3>
-      <button id="closeCart">&times;</button>
+<!-- 商品详情弹窗 -->
+<div class="modal" id="detailModal">
+  <div class="modal-box">
+    <span class="modal-close" id="closeDetail">×</span>
+    <div class="slider-wrap">
+      <button class="slider-arrow arrow-left" id="prevImg">‹</button>
+      <img class="slider-img" id="mainImg" src="">
+      <button class="slider-arrow arrow-right" id="nextImg">›</button>
     </div>
-    <div class="cart-body" id="cartList"></div>
-    <div class="cart-total">
-      <span data-i18n="total"></span>
-      <span>$<span id="cartTotal">0.00</span></span>
-    </div>
-    <div class="cart-foot">
-      <button id="checkoutBtn" data-i18n="submit"></button>
+    <div class="thumb-row" id="thumbRow"></div>
+    <div class="modal-info">
+      <div id="detailSku"></div>
+      <h2 id="detailName"></h2>
+      <div class="cat" id="detailCat"></div>
+      <div class="price" id="detailPrice"></div>
+      <div id="detailExtra"></div>
+      <div class="minqty" id="detailMinQty"></div>
+      <button class="addcart" id="detailAddCart">Add to Cart</button>
     </div>
   </div>
 </div>
 
-<!-- 商品详情弹窗（多图画廊） -->
-<div id="detailModal">
-  <div class="detail-box">
-    <div class="detail-img-wrap">
-      <button class="detail-close" id="closeDetail">&times;</button>
-      <button class="detail-nav prev" id="detailPrev">&#10094;</button>
-      <img id="detailImg" src="" alt="">
-      <button class="detail-nav next" id="detailNext">&#10095;</button>
-      <div class="detail-count" id="detailCount"></div>
-    </div>
-    <div class="detail-thumbs" id="detailThumbs"></div>
-    <div class="detail-body">
-      <div class="detail-cat" id="detailCat"></div>
-      <div class="detail-name" id="detailName"></div>
-      <div class="detail-price" id="detailPrice"></div>
-      <div class="detail-foot">
-        <button class="add-btn" id="detailAddBtn" style="flex:1"></button>
-      </div>
-    </div>
+<!-- 购物车侧边弹窗 -->
+<div class="cart-modal" id="cartPanel">
+  <div class="cart-header">
+    <h3>Cart</h3>
+    <span id="closeCart" style="cursor:pointer;font-size:22px;">×</span>
+  </div>
+  <div class="member-login">
+    <input type="password" id="memberPwd" placeholder="Member Password">
+    <button class="cart-action-btn" id="loginBtn">Login</button>
+  </div>
+  <div id="cartList"></div>
+  <div class="cart-actions">
+    <button class="cart-action-btn copy-list" id="copyOrder">Copy order list to send</button>
+  </div>
+  <div style="margin-top:20px;color:#444;">
+    Contact: WeChat & Phone: 13326465000
   </div>
 </div>
 
 <script>
-/* ====================== 双语文案 ====================== */
-const I18N = {
-  en: {
-    logo: "MOOSE Kids",
-    heroTop: "KIDS FASHION COLLECTION",
-    heroTitle1: "Curated kids' wear,",
-    heroTitle2: "designed for every season.",
-    heroDesc: "Browse the styles below. If you like a piece, copy its link or reach out to us on WeChat or by phone — we'll get back to you.",
-    cat_all: "All", cat_boys: "Boys", cat_girls: "Girls",
-    cat_baby: "Baby", cat_special: "Special Offer",
-    cart: "Cart", addToCart: "Add to Cart",
-    empty: "No products yet", cartEmpty: "Cart is empty",
-    total: "Total", submit: "Submit Order", remove: "Remove",
-    promptName: "Customer name:", promptPhone: "Contact phone:", promptAddress: "Shipping address:",
-    addedToCart: " added to cart",
-    cartEmptyAlert: "Cart is empty!",
-    orderPlaced: "Order placed! Order ID: ",
-    submitFailed: "Submit failed: ",
-    nameRequired: "Name is required",
-    phoneRequired: "Phone is required",
-    memberLogin: "Member Login",
-    memberLogout: "Member ✓",
-    lockedTip: "Price for members only",
-    loginRequired: "Please log in as a member to view the price",
-    memberBad: "Incorrect member passcode",
-    contactTitle: "Contact Us",
-    contactPhoneLabel: "Phone",
-    contactWechatLabel: "WeChat"
-  },
-  ar: {
-    logo: "MOOSE أطفال",
-    heroTop: "مجموعة أزياء الأطفال",
-    heroTitle1: "ملابس أطفال مختارة بعناية،",
-    heroTitle2: "مصممة لكل موسم.",
-    heroDesc: "تصفح التصاميم أدناه. إذا أعجبك أي قطعة، انسخ رابطها أو تواصل معنا عبر ويشات أو الهاتف — وسنرد عليك.",
-    cat_all: "الكل", cat_boys: "أولاد", cat_girls: "بنات",
-    cat_baby: "رضّع", cat_special: "عروض خاصة",
-    cart: "السلة", addToCart: "أضف إلى السلة",
-    empty: "لا توجد منتجات بعد", cartEmpty: "السلة فارغة",
-    total: "الإجمالي", submit: "إرسال الطلب", remove: "حذف",
-    promptName: "اسم العميل:", promptPhone: "رقم الهاتف:", promptAddress: "عنوان الشحن:",
-    addedToCart: " أُضيف إلى السلة",
-    cartEmptyAlert: "السلة فارغة!",
-    orderPlaced: "تم تقديم الطلب! رقم الطلب: ",
-    submitFailed: "فشل الإرسال: ",
-    nameRequired: "الاسم مطلوب",
-    phoneRequired: "الهاتف مطلوب",
-    memberLogin: "دخول الأعضاء",
-    memberLogout: "عضوي ✓",
-    lockedTip: "السعر للأعضاء فقط",
-    loginRequired: "يرجى تسجيل الدخول كعضو لعرض السعر",
-    memberBad: "رمز العضوية غير صحيح",
-    contactTitle: "اتصل بنا",
-    contactPhoneLabel: "الهاتف",
-    contactWechatLabel: "ويشات"
-  }
-};
+let productList = [];
+let cart = JSON.parse(localStorage.getItem("mooseCart")) || [];
+let memberLogin = localStorage.getItem("mooseMember") === "true";
+let currentFilter = "all";
+let currentDetailIdx = 0;
+let currentImgSlide = 0;
+let langAr = false;
+const DEFAULT_BASE_QTY = 36;
+const API_URL = "/api/product";
 
-/* ====================== 商品数据（从后台 /api/products 加载） ====================== */
-let products = [];
+const catMap = {boys:"Boys",girls:"Girls",baby:"Baby",offer:"Special Offer"};
 
-let currentLang = localStorage.getItem('lang') || 'en';
-let currentCat = 'all';
-
-/* 会员口令（演示级，可自行修改；源码可见，正式防绕过需后端校验） */
-const MEMBER_PASS = "MOOSE2026";
-let isMember = localStorage.getItem('member') === '1';
-
-const t = (key) => I18N[currentLang][key];
-
-/* ====================== 语言切换 ====================== */
-function toggleLang(){
-  currentLang = currentLang === 'en' ? 'ar' : 'en';
-  localStorage.setItem('lang', currentLang);
-  applyLang();
-}
-
-function applyLang(){
-  const isAr = currentLang === 'ar';
-  document.body.dir = isAr ? 'rtl' : 'ltr';
-  document.documentElement.lang = isAr ? 'ar' : 'en';
-
-  // 静态文案
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    el.textContent = t(el.dataset.i18n);
-  });
-  document.querySelector('.logo').textContent = t('logo');
-  document.getElementById('cartLabel').textContent = t('cart');
-  document.getElementById('langSwitch').textContent = isAr ? 'EN' : 'عربي';
-
+// 从云端加载商品
+async function loadProducts(){
+  const res = await fetch(API_URL);
+  productList = await res.json();
   renderProducts();
   renderCart();
-  updateBadge();
-  refreshMemberBtn();
-}
-
-/* ====================== 会员登录/退出 ====================== */
-function refreshMemberBtn(){
-  const btn = document.getElementById('memberBtn');
-  if(isMember){
-    btn.textContent = t('memberLogout');
-    btn.classList.add('logged');
-  }else{
-    btn.textContent = t('memberLogin');
-    btn.classList.remove('logged');
-  }
-}
-
-function toggleMember(){
-  if(isMember){
-    if(confirm(t('memberLogout') + ' ?')){
-      isMember = false;
-      localStorage.removeItem('member');
-      refreshMemberBtn();
-      renderProducts();
-    }
-    return;
-  }
-  const pass = prompt(t('memberLogin') + ':');
-  if(pass === null) return;
-  if(pass === MEMBER_PASS){
-    isMember = true;
-    localStorage.setItem('member', '1');
-    refreshMemberBtn();
-    renderProducts();
-  }else{
-    alert(t('memberBad'));
-  }
-}
-
-/* ====================== 渲染商品 ====================== */
-function productName(p){
-  return currentLang === 'ar' ? p.nameAr : p.nameEn;
-}
-
-/* 取商品图片数组（兼容旧版单张 img 字段） */
-function getImgs(p){
-  if(Array.isArray(p.imgs) && p.imgs.length) return p.imgs.filter(Boolean);
-  if(p.img) return [p.img];
-  return [];
 }
 
 function renderProducts(){
-  const grid = document.getElementById('productGrid');
-  const list = currentCat === 'all' ? products : products.filter(p => p.cat === currentCat);
-
-  if(list.length === 0){
-    grid.innerHTML = '<div class="empty">' + t('empty') + '</div>';
-    return;
-  }
-
-  grid.innerHTML = list.map(p => {
-    const imgs = getImgs(p);
-    const first = imgs[0] || '';
-    return `
-    <div class="card" style="cursor:pointer" onclick="openDetail(${p.id})">
-      <div class="card-img">${first ? `<img src="${first}" alt="${productName(p)}">` : 'Photo'}</div>
+  const grid = document.getElementById("productGrid");
+  grid.innerHTML = "";
+  let list = productList;
+  if(currentFilter !== "all") list = productList.filter(p=>p.cat === currentFilter);
+  list.forEach((item,idx)=>{
+    const firstImg = item.images?.[0] || "";
+    const baseQty = item.baseQty || DEFAULT_BASE_QTY;
+    const stock = Number(item.stock ?? 999999);
+    const isOutOfStock = stock <= 0;
+    const priceText = memberLogin ? item.price : "Price for members only";
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      ${isOutOfStock ? '<div class="outstock-tag">Out of Stock</div>':''}
+      <img class="card-img" src="${firstImg}" onerror="this.src='https://via.placeholder.com/400x400?text=Photo'">
       <div class="card-body">
-        <div class="card-cat">${t('cat_' + p.cat)}</div>
-        <div class="card-name">${productName(p)}</div>
-        <div class="card-price">${isMember ? '$' + Number(p.price).toFixed(2) : `<span class="price-locked">${t('lockedTip')}</span>`}</div>
-        <button class="add-btn" onclick="event.stopPropagation();onAddToCart(${p.id})">${t('addToCart')}</button>
-      </div>
-    </div>
-  `;
-  }).join('');
-}
-
-/* ====================== 分类筛选 ====================== */
-function filterCat(cat, btn){
-  currentCat = cat;
-  document.querySelectorAll('.nav button[data-cat]').forEach(b => b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  renderProducts();
-}
-
-/* 分类按钮事件绑定 */
-document.querySelectorAll('.nav button[data-cat]').forEach(btn => {
-  btn.onclick = () => filterCat(btn.dataset.cat, btn);
-});
-
-/* ====================== 购物车（localStorage） ====================== */
-function getCart(){
-  return JSON.parse(localStorage.getItem('cart') || '[]');
-}
-function saveCart(cart){
-  localStorage.setItem('cart', JSON.stringify(cart));
-}
-
-/* 购物车总件数（含数量），更新按钮角标 */
-function cartTotalCount(){
-  return getCart().reduce((s, item) => s + (item.qty || 1), 0);
-}
-function updateBadge(){
-  const badge = document.getElementById('cartCount');
-  if(badge) badge.innerText = cartTotalCount();
-}
-
-function onAddToCart(id){
-  if(!isMember){
-    alert(t('loginRequired'));
-    return;
-  }
-  addToCart(id);
-}
-
-function addToCart(id){
-  const product = products.find(p => p.id === id);
-  if(!product) return;
-  const cart = getCart();
-  const exist = cart.find(item => item.id === id);
-  if(exist){
-    exist.qty = (exist.qty || 1) + 1;
-  }else{
-    cart.push({ id:product.id, nameEn:product.nameEn, nameAr:product.nameAr, price:product.price, qty:1 });
-  }
-  saveCart(cart);
-  updateBadge();
-  alert(productName(product) + t('addedToCart'));
-}
-
-function openCart(){
-  document.getElementById('cartModal').style.display = 'flex';
-  renderCart();
-}
-function closeCart(){
-  document.getElementById('cartModal').style.display = 'none';
-}
-
-function cartName(item){
-  return currentLang === 'ar' ? (item.nameAr || item.nameEn) : item.nameEn;
-}
-
-function renderCart(){
-  const cart = getCart();
-  const wrap = document.getElementById('cartList');
-  const totalEl = document.getElementById('cartTotal');
-
-  if(cart.length === 0){
-    wrap.innerHTML = '<div class="cart-empty">' + t('cartEmpty') + '</div>';
-    totalEl.innerText = '0.00';
-    return;
-  }
-
-  let sum = 0;
-  wrap.innerHTML = cart.map((item, idx) => {
-    const line = Number(item.price) * (item.qty || 1);
-    sum += line;
-    return `
-      <div class="cart-item">
-        <div class="info">
-          <div class="name">${cartName(item)}</div>
-          <div class="price">$${Number(item.price).toFixed(2)} x ${item.qty || 1}</div>
-        </div>
-        <button class="del" onclick="removeItem(${idx})">${t('remove')}</button>
+        <div class="card-sku">${item.sku}</div>
+        <div class="card-name">${item.name}</div>
+        <div class="card-cat">${catMap[item.cat]}</div>
+        <div class="card-price">${priceText}</div>
+        <div class="card-extra">尺码：${item.size} | CBM:${item.cbm} | W:${item.weight}kg</div>
+        <div class="card-minqty">起订基数：${baseQty}件 | 库存：${stock}</div>
+        <button class="addcart" data-idx="${idx}" ${isOutOfStock?"disabled":""}>${isOutOfStock?"Out of Stock":"Add to Cart"}</button>
       </div>
     `;
-  }).join('');
-
-  totalEl.innerText = sum.toFixed(2);
-}
-
-function removeItem(index){
-  const cart = getCart();
-  cart.splice(index, 1);
-  saveCart(cart);
-  renderCart();
-  updateBadge();
-}
-
-/* ====================== 商品详情 · 多图画廊 ====================== */
-let detailId = null, detailIdx = 0;
-
-function currentDetail(){
-  return products.find(x => Number(x.id) === Number(detailId));
-}
-
-function openDetail(id){
-  if(!products.find(x => Number(x.id) === Number(id))) return;
-  detailId = id;
-  detailIdx = 0;
-  renderDetail();
-  document.getElementById('detailModal').style.display = 'flex';
-}
-
-function closeDetail(){
-  document.getElementById('detailModal').style.display = 'none';
-}
-
-function renderDetail(){
-  const p = currentDetail();
-  if(!p) return;
-  const imgs = getImgs(p);
-  if(detailIdx >= imgs.length) detailIdx = 0;
-
-  const imgEl = document.getElementById('detailImg');
-  if(imgs.length){
-    imgEl.src = imgs[detailIdx];
-    document.getElementById('detailCount').textContent = imgs.length > 1 ? (detailIdx + 1) + ' / ' + imgs.length : '';
-  }else{
-    imgEl.removeAttribute('src');
-    document.getElementById('detailCount').textContent = '';
-  }
-
-  document.getElementById('detailCat').textContent = t('cat_' + p.cat);
-  document.getElementById('detailName').textContent = productName(p);
-  document.getElementById('detailPrice').innerHTML = isMember
-    ? '$' + Number(p.price).toFixed(2)
-    : '<span class="price-locked">' + t('lockedTip') + '</span>';
-  document.getElementById('detailAddBtn').textContent = t('addToCart');
-
-  document.getElementById('detailThumbs').innerHTML = imgs.map((src, i) =>
-    `<img src="${src}" class="${i === detailIdx ? 'active' : ''}" onclick="jumpDetail(${i})" alt="">`
-  ).join('');
-}
-
-function prevDetail(){
-  const n = getImgs(currentDetail()).length;
-  if(!n) return;
-  detailIdx = (detailIdx - 1 + n) % n;
-  renderDetail();
-}
-function nextDetail(){
-  const n = getImgs(currentDetail()).length;
-  if(!n) return;
-  detailIdx = (detailIdx + 1) % n;
-  renderDetail();
-}
-function jumpDetail(i){
-  detailIdx = i;
-  renderDetail();
-}
-
-/* ====================== 提交订单（POST /api/order） ====================== */
-async function submitOrder(cartData, customerInfo){
-  const payload = {
-    cart: cartData,
-    customer: customerInfo,
-    lang: currentLang,
-    createTime: new Date().toLocaleString()
-  };
-  const res = await fetch('/api/order', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-  const ret = await res.json();
-  if(ret.success){
-    alert(t('orderPlaced') + ret.orderId);
-    localStorage.removeItem('cart');
-    closeCart();
-    renderCart();
-    updateBadge();
-  }else{
-    alert(t('submitFailed') + ret.msg);
-  }
-}
-
-/* ====================== 事件绑定 ====================== */
-document.getElementById('closeCart').onclick = closeCart;
-document.getElementById('cartModal').addEventListener('click', function(e){
-  if(e.target === this) closeCart();
-});
-
-/* 详情画廊事件 */
-document.getElementById('closeDetail').onclick = closeDetail;
-document.getElementById('detailPrev').onclick = prevDetail;
-document.getElementById('detailNext').onclick = nextDetail;
-document.getElementById('detailModal').addEventListener('click', function(e){
-  if(e.target === this) closeDetail();
-});
-document.getElementById('detailAddBtn').onclick = function(){
-  onAddToCart(detailId);
-};
-
-const checkoutBtn = document.getElementById('checkoutBtn');
-if(checkoutBtn){
-  checkoutBtn.onclick = function(){
-    if(!isMember){
-      alert(t('loginRequired'));
-      return;
+    div.addEventListener("click",(e)=>{if(!e.target.classList.contains("addcart")) openDetail(idx);})
+    grid.appendChild(div);
+  })
+  document.querySelectorAll(".addcart:not([disabled])").forEach(btn=>{
+    btn.onclick = (e)=>{
+      e.stopPropagation();
+      const i = Number(btn.dataset.idx);
+      addCart(list[i]);
     }
-    const cart = getCart();
-    if(cart.length === 0){
-      alert(t('cartEmptyAlert'));
-      return;
-    }
-    const name = prompt(t('promptName'));
-    if(!name){ alert(t('nameRequired')); return; }
-    const phone = prompt(t('promptPhone'));
-    if(!phone){ alert(t('phoneRequired')); return; }
-    const address = prompt(t('promptAddress'));
-
-    submitOrder(cart, { name, phone, address });
-  };
+  })
+  updateCartBadge();
 }
 
-/* ====================== 从后台加载商品 ====================== */
-async function loadProducts(){
-  try{
-    const res = await fetch('/api/products');
-    products = await res.json();
-    if(!Array.isArray(products)) products = [];
-  }catch(e){
-    products = [];
+function openDetail(idx){
+  currentDetailIdx = idx;
+  const item = productList[idx];
+  const imgs = item.images || [];
+  const baseQty = item.baseQty || DEFAULT_BASE_QTY;
+  const stock = Number(item.stock ?? 999999);
+  const isOutOfStock = stock <= 0;
+  currentImgSlide = 0;
+  document.getElementById("detailSku").innerText = `款号：${item.sku}`;
+  document.getElementById("detailName").innerText = item.name;
+  document.getElementById("detailCat").innerText = catMap[item.cat];
+  document.getElementById("detailPrice").innerText = memberLogin ? item.price : "Price for members only";
+  document.getElementById("detailExtra").innerText = `尺码：${item.size} | CBM:${item.cbm} | 重量：${item.weight}kg`;
+  document.getElementById("detailMinQty").innerText = `起订基数：${baseQty}件（齐色齐码），当前库存：${stock}`;
+  document.getElementById("detailAddCart").disabled = isOutOfStock;
+  document.getElementById("detailAddCart").innerText = isOutOfStock ? "Out of Stock" : "Add to Cart";
+  document.getElementById("detailAddCart").onclick = ()=>addCart(item);
+  renderSlider(imgs);
+  document.getElementById("detailModal").classList.add("open");
+}
+function renderSlider(imgs){
+  const mainImg = document.getElementById("mainImg");
+  const thumbRow = document.getElementById("thumbRow");
+  thumbRow.innerHTML = "";
+  if(imgs.length ===0) imgs = ["https://via.placeholder.com/400x400?text=Photo"];
+  function show(){
+    mainImg.src = imgs[currentImgSlide];
+    document.querySelectorAll(".thumb").forEach((t,i)=>t.classList.toggle("active",i===currentImgSlide));
   }
-  renderProducts();
-  renderCart();
-  updateBadge();
-  refreshMemberBtn();
+  imgs.forEach((src,i)=>{
+    const t = document.createElement("img");
+    t.className = "thumb";
+    t.src = src;
+    t.onerror = ()=>t.src="https://via.placeholder.com/400x400?text=Photo";
+    t.onclick = ()=>{currentImgSlide=i;show();}
+    thumbRow.appendChild(t);
+  })
+  document.getElementById("prevImg").onclick = ()=>{currentImgSlide = (currentImgSlide -1 + imgs.length) % imgs.length;show();}
+  document.getElementById("nextImg").onclick = ()=>{currentImgSlide = (currentImgSlide +1) % imgs.length;show();}
+  show();
 }
 
-/* ====================== 初始化 ====================== */
-applyLang();
+function addCart(item){
+  const baseQty = item.baseQty || DEFAULT_BASE_QTY;
+  const stock = Number(item.stock ?? 999999);
+  const existIndex = cart.findIndex(x=>x.sku === item.sku);
+  let newQty = baseQty;
+  if(existIndex >=0){
+    newQty = cart[existIndex].qty + baseQty;
+  }
+  if(newQty > stock){alert("库存不足！");return;}
+  if(existIndex >=0){
+    cart[existIndex].qty = newQty;
+  }else{
+    cart.push({...item, qty: baseQty});
+  }
+  localStorage.setItem("mooseCart",JSON.stringify(cart));
+  updateCartBadge();
+  renderCart();
+}
+function updateCartBadge(){
+  const total = cart.reduce((sum,row)=>sum + row.qty,0);
+  document.querySelector(".cart-badge").innerText = total;
+}
+function renderCart(){
+  const wrap = document.getElementById("cartList");
+  wrap.innerHTML = "";
+  cart.forEach((it,i)=>{
+    const img = it.images?.[0] || "";
+    const priceText = memberLogin ? it.price : "价格仅会员可见";
+    const baseQty = it.baseQty || DEFAULT_BASE_QTY;
+    const stock = Number(it.stock ?? 999999);
+    wrap.innerHTML += `
+    <div class="cart-item">
+      <img src="${img}" onerror="this.src='https://via.placeholder.com/400x400?text=Photo'">
+      <div class="cart-item-info">
+        <div>${it.sku} ${it.name}</div>
+        <div style="font-size:14px;color:#666">${catMap[it.cat]} | ${priceText}</div>
+        <div style="font-size:13px">尺码${it.size}，CBM:${it.cbm}，重量${it.weight}kg</div>
+        <div class="cart-qty-line">
+          <button class="cart-qty-btn minus" data-i="${i}" data-base="${baseQty}">-</button>
+          <span>数量：${it.qty}</span>
+          <button class="cart-qty-btn plus" data-i="${i}" data-base="${baseQty}" data-stock="${stock}">+</button>
+        </div>
+      </div>
+      <div class="cart-del" data-i="${i}">del</div>
+    </div>`
+  })
+  document.querySelectorAll(".cart-del").forEach(d=>{
+    d.onclick = ()=>{
+      const i = Number(d.dataset.i);
+      cart.splice(i,1);
+      localStorage.setItem("mooseCart",JSON.stringify(cart));
+      renderCart();updateCartBadge();
+    }
+  })
+  document.querySelectorAll(".plus").forEach(btn=>{
+    btn.onclick = ()=>{
+      const i = Number(btn.dataset.i);
+      const b = Number(btn.dataset.base);
+      const s = Number(btn.dataset.stock);
+      const next = cart[i].qty + b;
+      if(next > s){alert("库存不够！");return;}
+      cart[i].qty = next;
+      saveCart();renderCart();updateCartBadge();
+    }
+  })
+  document.querySelectorAll(".minus").forEach(btn=>{
+    btn.onclick = ()=>{
+      const i = Number(btn.dataset.i);
+      const b = Number(btn.dataset.base);
+      const newQty = cart[i].qty - b;
+      if(newQty < b){alert("不能低于起订基数 "+b);return;}
+      cart[i].qty = newQty;
+      saveCart();renderCart();updateCartBadge();
+    }
+  })
+}
+function saveCart(){localStorage.setItem("mooseCart",JSON.stringify(cart));}
+document.getElementById("copyOrder").onclick = ()=>{
+  let txt = "MOOSE Kids 批发选购清单（齐色齐码）：\n";
+  cart.forEach((it,idx)=>{
+    const baseQty = it.baseQty || DEFAULT_BASE_QTY;
+    txt += `${idx+1}. 款号${it.sku} ${it.name} | ${catMap[it.cat]} | 尺码：${it.size} | ${memberLogin?it.price:"价格仅会员可见"} | CBM:${it.cbm} | 重量${it.weight}kg | 数量：${it.qty}件（基数${baseQty}）\n`
+  })
+  txt += "\n联系方式：微信/电话 13326465000";
+  navigator.clipboard.writeText(txt).then(()=>alert("清单已复制！发给微信即可"));
+}
+document.getElementById("loginBtn").onclick = ()=>{
+  const pwd = document.getElementById("memberPwd").value.trim();
+  if(pwd === "MOOSE2026"){
+    memberLogin = true;
+    localStorage.setItem("mooseMember","true");
+    alert("登录成功！可以查看价格");
+    renderProducts();renderCart();
+  }else{alert("密码错误");}
+}
+document.querySelectorAll(".nav-btn[data-filter]").forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll(".nav-btn[data-filter]").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.filter;
+    renderProducts();
+  }
+})
+document.getElementById("openCart").onclick = ()=>{document.getElementById("cartPanel").classList.add("open");renderCart();}
+document.getElementById("closeCart").onclick = ()=>document.getElementById("cartPanel").classList.remove("open");
+document.getElementById("closeDetail").onclick = ()=>document.getElementById("detailModal").classList.remove("open");
+document.getElementById("toggleLang").onclick = ()=>{langAr = !langAr;document.body.classList.toggle("ar-dir",langAr);}
 loadProducts();
 </script>
 </body>
